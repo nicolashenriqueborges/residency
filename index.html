@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anamnese de Residência</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,600..800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE clinical work tool for physicians: calm, precise, decisive
+   IDEA an anamnese that ends in a parecer: the interview is the history, the result a diagnóstico diferencial of specialties
+   PICTURE the map of the 16 specialties (clinical to surgical, elective to acute) where the person's own position lands
+   COLOUR white ground, ink green-black; surgical scrub green, clinical indigo, forensic plum; coral marks "você"
+   TYPE Archivo wide 800 for titles + Atkinson Hyperlegible for text
+   LAYOUT title and actions over a full-width map; quiz as one centred card under an ECG progress trace; phone stacks */
+:root{color-scheme:light;--bg:#ffffff;--ink:#0f1d1b;--mut:#566966;--line:#dbe4e2;--surf:#f3f7f6;--cir:#0b6b5b;--cli:#3347c4;--per:#7a4a8e;--acc:#e0453f;--accs:#fdeceb;--band:#0b6b5b;--bandink:#ffffff;--dot:#ffffff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0b1413;--ink:#e6efed;--mut:#93a7a3;--line:#22332f;--surf:#111e1c;--cir:#3dbb9f;--cli:#93a0ff;--per:#c99be0;--acc:#ff6a64;--accs:#3a1918;--band:#0e3b33;--bandink:#e9f5f2;--dot:#06110f}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b1413;--ink:#e6efed;--mut:#93a7a3;--line:#22332f;--surf:#111e1c;--cir:#3dbb9f;--cli:#93a0ff;--per:#c99be0;--acc:#ff6a64;--accs:#3a1918;--band:#0e3b33;--bandink:#e9f5f2;--dot:#06110f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:Archivo,"Arial Narrow",system-ui,sans-serif;font-stretch:112%;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5.4vw,50px);font-weight:800}
+h2{font-size:clamp(24px,3.4vw,32px);font-weight:800;margin-bottom:14px}
+h3{font-size:20px;font-weight:700}
+p{margin:0 0 10px}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(16px,4vw)}
+.band{padding:clamp(28px,4vw,56px) 0}
+.alt{background:var(--surf)}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px max(16px,4vw);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-family:Archivo,sans-serif;font-weight:800;font-stretch:112%;text-decoration:none;font-size:17px}
+.brand svg{width:34px;height:22px}
+.nav{display:flex;gap:4px;flex-wrap:wrap}
+.nav a{text-decoration:none;padding:8px 12px;border-radius:999px;font-size:15px}
+.nav a[aria-current=page]{background:var(--surf);font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 20px;border-radius:12px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.acc{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:hover{filter:brightness(1.08)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.view[hidden]{display:none}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:end;padding:clamp(24px,4vw,44px) 0 18px}
+.hero .lead{font-size:18px;max-width:62ch;margin-top:12px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.map{position:relative;height:380px;border:1px solid var(--line);border-radius:16px;background:var(--bg);overflow:hidden}
+@media(min-width:760px){.map{height:460px}}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.dotg{cursor:pointer}
+.map .dotg text{stroke:none;fill:var(--dot);font:700 11px Archivo,"Arial Narrow",sans-serif;pointer-events:none}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin:12px 0 0}
+.lg{display:inline-flex;align-items:center;gap:6px}
+.lg i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.pick{margin-top:12px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;min-height:72px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:13px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.chip.cir{border-color:var(--cir);color:var(--cir)}
+.chip.cli{border-color:var(--cli);color:var(--cli)}
+.chip.per{border-color:var(--per);color:var(--per)}
+.chaps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:8px}
+.chap{padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.chap b{display:block;font-family:Archivo,sans-serif;font-stretch:112%;font-size:17px;margin-bottom:4px}
+.chap.done{border-color:var(--cir)}
+details.meth{border-top:1px solid var(--line);padding-top:12px;margin-top:20px}
+details.meth summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.meth li{margin-bottom:6px}
+/* quiz */
+.qtop{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.qtop .in{max-width:820px;margin:0 auto;padding:10px max(16px,4vw) 6px}
+.qmeta{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.qmeta b{font-weight:700;white-space:nowrap}
+#ecg{display:block;width:100%;height:34px}
+.qwrap{max-width:820px;margin:0 auto;padding:22px max(16px,4vw) 48px}
+.qtext{font-family:Archivo,sans-serif;font-stretch:108%;font-weight:700;font-size:clamp(22px,3.6vw,30px);line-height:1.15;letter-spacing:-.015em;margin:6px 0 8px;text-wrap:balance}
+.qhint{color:var(--mut);margin-bottom:16px}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{display:flex;align-items:flex-start;gap:12px;text-align:left;width:100%;min-height:56px;padding:14px 16px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);font-size:16.5px;line-height:1.35}
+.opt:hover{border-color:var(--ink)}
+.opt .k{flex:none;width:26px;height:26px;border-radius:7px;border:1.5px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--mut)}
+.opt[aria-pressed=true]{border-color:var(--acc);background:var(--accs)}
+.opt[aria-pressed=true] .k{background:var(--acc);border-color:var(--acc);color:#fff}
+.scene{border-radius:18px;background:var(--band);color:var(--bandink);padding:18px 18px 20px}
+.scene .tag{display:inline-block;font-size:14px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.16)}
+.scene .qtext{color:var(--bandink)}
+.scene .opts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.scene .opt{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.28);color:var(--bandink);min-height:92px}
+.scene .opt .k{border-color:rgba(255,255,255,.4);color:var(--bandink)}
+.scene .opt[aria-pressed=true]{background:#fff;color:#0f1d1b;border-color:#fff}
+@media(max-width:600px){.scene .opts{grid-template-columns:minmax(0,1fr)}.scene .opt{min-height:56px}}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.pair .opt{flex-direction:column;align-items:center;text-align:center;padding:20px 12px;min-height:170px;justify-content:center}
+.pair svg{width:64px;height:64px}
+.pair .pt{font-family:Archivo,sans-serif;font-weight:800;font-stretch:110%;font-size:19px}
+.tie{margin-top:10px;background:none;border:0;text-decoration:underline;color:var(--mut);min-height:44px}
+.lk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;justify-items:center;margin:22px 0 6px}
+.lk button{border-radius:50%;border:2px solid var(--line);background:var(--bg);display:grid;place-items:center;padding:0}
+.lk button:hover{border-color:var(--ink)}
+.lk button[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
+.lkl{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);gap:10px}
+.lksel{text-align:center;font-weight:700;min-height:26px;margin-top:8px}
+.qnav{display:flex;justify-content:space-between;gap:10px;margin-top:24px;flex-wrap:wrap}
+.card{border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,28px);background:var(--bg)}
+.chlist{display:grid;gap:6px;margin:16px 0;font-size:15px}
+.chlist div{display:flex;gap:10px;align-items:center}
+.chlist i{width:10px;height:10px;border-radius:50%;border:2px solid var(--line);flex:none}
+.chlist .d i{background:var(--cir);border-color:var(--cir)}
+.chlist .c{font-weight:700}
+.chlist .c i{border-color:var(--acc)}
+.meter{height:10px;border-radius:99px;background:var(--surf);position:relative;margin:10px 0 4px;border:1px solid var(--line)}
+.meter span{position:absolute;top:-4px;width:16px;height:16px;border-radius:50%;background:var(--acc);transform:translateX(-50%)}
+.meter:after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px dashed var(--mut)}
+/* results */
+.rhead{background:var(--band);color:var(--bandink)}
+.rhead .lead{font-size:18px;max-width:70ch;margin-top:12px}
+.top3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
+.t3{text-align:left;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.07);color:var(--bandink);border-radius:16px;padding:14px 16px;display:grid;gap:2px}
+.t3:hover{background:rgba(255,255,255,.14)}
+.t3p{font-family:Archivo,sans-serif;font-weight:800;font-stretch:115%;font-size:clamp(34px,5vw,52px);line-height:1}
+.t3s{font-weight:700;font-size:18px}
+.t3n,.t3d{font-size:14px;opacity:.85}
+@media(max-width:700px){.top3{grid-template-columns:minmax(0,1fr)}.t3{grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center}.t3p{grid-row:span 3}}
+.verdict{margin-top:16px;font-size:16px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.1);max-width:80ch}
+.g2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(min-width:861px){.stick{position:sticky;top:16px}}
+@media(max-width:860px){.g2{grid-template-columns:minmax(0,1fr)}}
+.rk{display:grid;gap:6px}
+.rkr{border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.rkb{display:grid;grid-template-columns:2.2em minmax(0,1.3fr) minmax(0,1fr) 3.4em;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:12px 14px;min-height:52px}
+.rkn{font-weight:700;color:var(--mut)}
+.rknm{font-weight:700}
+.rknm small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.rkbar{height:10px;border-radius:99px;background:var(--surf);overflow:hidden}
+.rkbar span{display:block;height:100%;border-radius:99px}
+.rkp{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.rkd{padding:0 14px 14px 14px;border-top:1px dashed var(--line)}
+@media(max-width:560px){.rkb{grid-template-columns:2em minmax(0,1fr) 3.2em}.rkbar{grid-column:2/4;grid-row:2}}
+.why{list-style:none;padding:0;margin:10px 0}
+.why li{padding-left:22px;position:relative;margin-bottom:6px}
+.why li:before{content:"";position:absolute;left:2px;top:.45em;width:10px;height:10px;border-radius:50%;background:var(--cir)}
+.why li.no:before{background:var(--acc);border-radius:2px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tab{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:10px 16px;min-height:44px;font-weight:700}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dos h3{font-size:clamp(24px,3vw,30px);font-weight:800;margin-bottom:6px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px;margin:16px 0}
+.fact{border:1px solid var(--line);border-radius:12px;padding:12px}
+.fact b{display:block;font-family:Archivo,sans-serif;font-stretch:110%;font-size:22px;line-height:1.1;white-space:nowrap}
+.fact span{font-size:13px;color:var(--mut)}
+.tl{display:flex;height:30px;border-radius:8px;overflow:hidden;background:var(--surf);font-size:13px;font-weight:700;margin:6px 0}
+.tl span{display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden;color:#fff}
+.tl .tp{background:var(--mut)}
+.tl .tx{background:repeating-linear-gradient(45deg,var(--mut) 0 4px,transparent 4px 8px);color:var(--ink)}
+.dcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:12px}
+@media(max-width:700px){.dcols{grid-template-columns:minmax(0,1fr)}}
+.dcols h4{margin:0 0 6px;font-size:16px}
+.dia{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:0}
+.dia dt{font-family:Archivo,sans-serif;font-weight:800;font-stretch:110%;white-space:nowrap}
+.dia dd{margin:0}
+.pc{margin:0;padding-left:18px}
+.pc li{margin-bottom:4px}
+.note{font-size:14px;color:var(--mut);margin-top:12px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mut);font-weight:700}
+td.n{white-space:nowrap}
+@media(max-width:600px){table{font-size:13px}th,td{padding:8px 6px}}
+.dims{display:grid;gap:12px}
+.dimr{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr);gap:4px 16px;align-items:center}
+.dimr .dl{font-weight:700}
+.dimr .dbar{position:relative;height:12px;background:var(--surf);border-radius:99px;border:1px solid var(--line)}
+.dimr .dbar:after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;border-left:1px solid var(--mut)}
+.dimr .dbar span{position:absolute;top:0;bottom:0;background:var(--acc);border-radius:99px}
+.dimr .dt{grid-column:2;font-size:14px;color:var(--mut)}
+@media(max-width:560px){.dimr{grid-template-columns:minmax(0,1fr)}.dimr .dt{grid-column:1}}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.steps li{counter-increment:s;padding-left:44px;position:relative}
+.steps li:before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:15px}
+.cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.cc{border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:8px;background:var(--bg);text-align:left}
+.cc:hover{border-color:var(--ink)}
+.cc .nm{font-family:Archivo,sans-serif;font-weight:800;font-stretch:110%;font-size:19px;display:flex;gap:10px;align-items:center}
+.cc .cd{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;color:var(--dot);flex:none}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 18px}
+.modal{position:fixed;inset:0;z-index:20;background:rgba(5,12,11,.55);display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow-y:auto}
+.modal[hidden]{display:none}
+.mbox{background:var(--bg);border-radius:18px;max-width:880px;width:100%;padding:clamp(18px,3vw,32px);position:relative}
+#mbody .dos>.chips:first-child{margin-right:96px;min-height:44px;align-items:center}
+.mx{position:absolute;right:12px;top:12px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:30;max-width:90vw}
+textarea{width:100%;min-height:200px;font:14px/1.4 ui-monospace,monospace;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surf);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.beat{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw .5s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="#inicio" aria-label="Anamnese de residência, início"><svg viewBox="0 0 34 22" aria-hidden="true"><path d="M1 13h8l3-9 4 16 3-11 2 4h12" fill="none" stroke="var(--acc)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Anamnese de residência</a>
+  <nav class="nav" aria-label="Seções">
+    <a href="#inicio" data-r="inicio">Início</a>
+    <a href="#entrevista" data-r="entrevista">Entrevista</a>
+    <a href="#especialidades" data-r="especialidades">Especialidades</a>
+    <a href="#resultado" data-r="resultado" id="navres" hidden>Parecer</a>
+  </nav>
+</header>
+
+<main>
+<section class="view" id="v-inicio" hidden>
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <h1>Qual residência é a sua?</h1>
+        <p class="lead">Uma entrevista vocacional em 7 capítulos e 42 perguntas para decidir entre 16 especialidades clínicas, cirúrgicas e periciais, com duração, pré-requisitos, concorrência e mercado de cada uma.</p>
+      </div>
+      <div class="row" id="homecta"></div>
+    </div>
+    <div class="map" id="homemap" role="img" aria-label="Mapa das 16 especialidades: eixo horizontal de clínico a cirúrgico, eixo vertical de eletivo e previsível a agudo e imprevisível"><svg></svg></div>
+    <div class="legend"><span class="lg"><i style="background:var(--cli)"></i>Clínica</span><span class="lg"><i style="background:var(--cir)"></i>Cirúrgica</span><span class="lg"><i style="background:var(--per)"></i>Pericial</span><span class="mut">Posição aproximada pelo perfil de trabalho. Toque num círculo.</span></div>
+    <div class="pick" id="homepick"><span class="mut">Toque numa especialidade do mapa para ver duração, acesso e concorrência.</span></div>
+  </div>
+  <section class="band">
+    <div class="wrap">
+      <h2>Sete capítulos, do perfil ao mercado</h2>
+      <p class="mut">Cerca de 15 minutos. As respostas ficam salvas neste navegador, e você pode voltar e mudar qualquer uma.</p>
+      <div class="chaps" id="homechaps"></div>
+      <details class="meth"><summary>Método, limites e fontes</summary><div id="homemeth"></div></details>
+    </div>
+  </section>
+</section>
+
+<section class="view" id="v-entrevista" hidden>
+  <div class="qtop"><div class="in">
+    <div class="qmeta"><span id="qch"></span><span><b id="qn"></b></span></div>
+    <svg id="ecg" aria-hidden="true"></svg>
+  </div></div>
+  <div class="qwrap" id="qbody"></div>
+</section>
+
+<section class="view" id="v-resultado" hidden></section>
+
+<section class="view" id="v-especialidades" hidden>
+  <div class="wrap band">
+    <h2>As 16 especialidades em fichas</h2>
+    <p class="mut">Duração pela Resolução CFM 2.472/2026, especialistas pela Demografia Médica no Brasil 2025 (dados de dez/2024) e concorrência pelo ENARE 2026/27.</p>
+    <div class="filters" role="group" aria-label="Filtrar especialidades" id="filters"></div>
+    <div class="cat" id="catgrid"></div>
+  </div>
+</section>
+</main>
+
+<div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-label="Dossiê da especialidade"><button class="mx" id="mx">Fechar</button><div id="mbody"></div></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(n,d=0)=>n.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+const DIMS=[
+ {k:'cir',n:'Procedimento e cirurgia',hi:'procedimentos e centro cirúrgico',lo:'raciocínio clínico, sem grandes cirurgias'},
+ {k:'urg',n:'Urgência e casos agudos',hi:'urgências e casos agudos',lo:'demandas eletivas, sem correria'},
+ {k:'long',n:'Vínculo longitudinal',hi:'acompanhar o mesmo paciente por anos',lo:'resolver e dar alta, sem seguimento longo'},
+ {k:'hosp',n:'Ambiente hospitalar',hi:'hospital: enfermaria, UTI, centro cirúrgico',lo:'consultório e ambulatório'},
+ {k:'sist',n:'Raciocínio sistêmico',hi:'raciocínio amplo, com várias doenças interagindo',lo:'foco profundo num órgão ou sistema'},
+ {k:'visual',n:'Reconhecimento visual',hi:'diagnóstico por padrões visuais',lo:'pouca dependência do diagnóstico visual'},
+ {k:'fino',n:'Precisão manual fina',hi:'precisão manual milimétrica',lo:'pouca exigência de destreza fina'},
+ {k:'grav',n:'Gravidade e terminalidade',hi:'pacientes graves e terminalidade',lo:'baixa carga de gravidade e morte'},
+ {k:'estilo',n:'Rotina previsível',hi:'rotina previsível e controlável',lo:'rotina intensa, com plantões e sobreaviso'},
+ {k:'privado',n:'Mercado privado e autonomia',hi:'consultório próprio e mercado privado',lo:'carreira pública ou institucional'},
+ {k:'ciencia',n:'Ciência em rápida evolução',hi:'terapias e protocolos que mudam todo ano',lo:'conhecimento mais estável'},
+ {k:'social',n:'Saúde pública',hi:'impacto em saúde pública',lo:'foco individual, menos saúde coletiva'},
+ {k:'forense',n:'Interface médico-legal',hi:'investigação, laudos e Justiça',lo:'atuação assistencial direta'},
+ {k:'estetica',n:'Estética e qualidade de vida',hi:'estética e qualidade de vida',lo:'doença orgânica, sem componente estético'}
+];
+const DK=DIMS.map(d=>d.k);
+const LOX=['forense','estetica','visual','fino','social','ciencia'];
+const CAT={cli:'Clínica',cir:'Cirúrgica',per:'Pericial'};
+const RENDA=['','Moderado','Bom','Alto'];
+const PREV=['Baixa','Baixa a moderada','Moderada','Boa','Alta'];
+const CENTRO=['Não: atua em cidades médias e pequenas','Em parte: subáreas pedem centro maior','Sim: depende de hospitais de alta complexidade'];
+const ENT={cm:12.20,cg:23.06};
+const L_CFM=['Resolução CFM 2.472/2026','https://sistemas.cfm.org.br/normas/arquivos/resolucoes/BR/2026/2472_2026.pdf'];
+const L_DMB=['Demografia Médica no Brasil 2025','http://bvsms.saude.gov.br/bvs/publicacoes/demografia_medica_brasil_2025.pdf'];
+const L_ENA=['ENARE 2026/27: candidatos por vaga (Estratégia MED)','https://med.estrategia.com/portal/residencia-medica/enare-relacao-candidato-vaga/'];
+
+const SP=[
+{id:'cm',n:'Clínica Médica',c:'CM',cat:'cli',acc:'Acesso direto',pt:'',pre:[0,0],dur:2,cv:12.20,vg:1100,cvIn:12.20,esp:59038,renda:1,centro:0,vers:2,x:-.9,y:.55,
+p:{cir:-2,urg:1,long:1,hosp:1,sist:2,visual:0,fino:-1,grav:1,estilo:-1,privado:-1,ciencia:1,social:1,forense:-2,estetica:-2},
+rot:'Enfermaria com visitas longas e discussão de caso, ambulatório geral e rodízios em pronto-socorro e UTI. Plantões frequentes durante a residência.',
+dia:[['7h','Passagem de plantão e evolução de 8 a 12 leitos'],['9h','Visita com o preceptor, discutindo cada caso'],['14h','Ambulatório de clínica geral'],['19h','Plantão no pronto-socorro, conforme a escala']],
+merc:'O maior campo de trabalho da medicina: hospitalista, plantonista de PS e UTI, ambulatório e porta de entrada para as subespecialidades clínicas. A renda depende muito do volume de plantões.',
+perf:'Gosta do paciente inteiro, de raciocínio diagnóstico amplo e de conviver com a incerteza; tolera rotina hospitalar intensa.',
+pros:['Formação mais curta das 16 (2 anos)','Funciona em qualquer cidade do país','Pré-requisito para Hematologia, Nefrologia, Oncologia e Pneumologia'],
+cons:['Remuneração muito ligada a plantões','Sobrecarga e desgaste hospitalar','Quem para na CM precisa construir um nicho (hospitalista, paliativo, ambulatório)'],
+areas:['Medicina hospitalar','Medicina de urgência','Cuidados paliativos','Base para as subespecialidades clínicas'],
+src:[['Matriz CNRM de Clínica Médica (2023)','https://www.gov.br/mec/pt-br/residencia-medica/pdf/RESOLUCAOCNRMN5DE8DENOVEMBRODE2023RESOLUCAOCNRMN5DE8DENOVEMBRODE2023DOUImprensaNacional.pdf']]},
+{id:'cg',n:'Cirurgia Geral',c:'CG',cat:'cir',acc:'Acesso direto',pt:'',pre:[0,0],dur:3,cv:23.06,vg:487,cvIn:23.06,esp:37208,renda:1,centro:0,vers:2,x:.72,y:.5,
+p:{cir:2,urg:2,long:-1,hosp:2,sist:1,visual:0,fino:1,grav:1,estilo:-2,privado:0,ciencia:0,social:1,forense:-2,estetica:-1},
+rot:'Centro cirúrgico, pronto-socorro (abdome agudo e trauma), enfermaria cirúrgica e ambulatório. Carga alta: um cirurgião entrevistado em 2026 estimou 60 a 80 horas semanais, e cerca de 100 no início da formação.',
+dia:[['6h30','Visita rápida na enfermaria cirúrgica'],['7h30','Colecistectomia e hernioplastia por vídeo'],['14h','Ambulatório de pré e pós-operatório'],['19h','Plantão: abdome agudo e trauma']],
+merc:'Cirurgião de urgência em hospitais regionais, videolaparoscopia eletiva e porta de entrada para as cirúrgicas com pré-requisito. Quem se subespecializa tende a ganhar mais.',
+perf:'Decide rápido, gosta de resolver com as mãos, tem resistência física e lida bem com o imprevisto.',
+pros:['Resolutividade imediata','Mercado em todo o país','Abre caminho para Plástica, Vascular, Cabeça e Pescoço e outras'],
+cons:['Plantões e sobreaviso por muitos anos','Cirurgião geral sem subespecialidade costuma ganhar menos','Entrada disputada (23 candidatos por vaga)'],
+areas:['Cirurgia do trauma','Videolaparoscopia','Cirurgia bariátrica','Transplantes (anos adicionais R4 e R5)'],
+src:[['Rotina do cirurgião geral (Band, 2026)','https://www.band.com.br/nacional/brasil/cirurgia-geral-como-e-a-rotina-do-medico-202608281307'],['CNRM: Área Cirúrgica Básica e Cirurgia Geral (2024)','https://www.gov.br/mec/pt-br/residencia-medica/pdf/RESOLUOCNRMN1DE19DEMARODE2024RESOLUOCNRMN1DE19DEMARODE2024DOUImprensaNacional.pdf']]},
+{id:'ccv',n:'Cirurgia Cardiovascular',c:'CCV',cat:'cir',acc:'Acesso direto',pt:'',pre:[0,0],dur:5,cv:17.31,vg:16,cvIn:17.31,esp:1453,renda:3,centro:2,vers:0,x:.93,y:.8,
+p:{cir:2,urg:2,long:0,hosp:2,sist:1,visual:0,fino:2,grav:2,estilo:-2,privado:-1,ciencia:1,social:-1,forense:-2,estetica:-2},
+rot:'Cirurgias longas (revascularização, valvas, aorta, cardiopatias congênitas), pós-operatório em UTI e sobreaviso para emergências como dissecção de aorta. Ex-residente da Unifesp relata carga acima das 60 horas semanais previstas em lei.',
+dia:[['6h','Visita na UTI de pós-operatório'],['7h30','Revascularização com circulação extracorpórea (4 a 6 h)'],['15h','Ambulatório e discussão com a cardiologia'],['Noite','Sobreaviso para emergências da aorta']],
+merc:'Restrito e concentrado em hospitais com serviço de cirurgia cardíaca. Residentes descrevem um mercado limitado, que exige resiliência, mas em que quem se destaca encontra espaço. Procedimentos percutâneos disputam parte dos casos.',
+perf:'Ama cardiologia e cirurgia ao mesmo tempo, tem resistência física e gosta de trabalhar em equipe grande (anestesia, perfusão, UTI).',
+pros:['Alta complexidade e impacto imediato','Acesso direto, sem cirurgia geral antes','Entrada menos disputada que Neurocirurgia e Dermatologia'],
+cons:['5 anos de formação e rotina imprevisível','Mercado concentrado em grandes centros','Ambiente ainda muito masculino (mais de 80% dos especialistas)'],
+areas:['Cirurgia cardiovascular pediátrica','Aorta e endovascular','Transplante cardíaco','Estimulação cardíaca artificial'],
+src:[['Residência em CCV na Unifesp (Medway)','https://www.medway.com.br/conteudos/como-e-a-residencia-em-cirurgia-cardiovascular-na-unifesp/'],['Por que fazer Cirurgia Cardiovascular (Estratégia MED)','https://med.estrategia.com/portal/residencia-medica/especialidades/por-que-fazer-cirurgia-cardiovascular/']]},
+{id:'derm',n:'Dermatologia',c:'DER',cat:'cli',acc:'Acesso direto',pt:'',pre:[0,0],dur:3,cv:32.19,vg:108,cvIn:32.19,esp:11419,renda:3,centro:0,vers:1,x:.12,y:-.85,
+p:{cir:0,urg:-2,long:1,hosp:-2,sist:-1,visual:2,fino:1,grav:-1,estilo:2,privado:2,ciencia:1,social:-1,forense:-2,estetica:2},
+rot:'Ambulatório de alto volume com dermatoscopia, biópsias, pequenas cirurgias e procedimentos (crioterapia, laser, toxina). Urgências raras e poucos plantões depois da residência.',
+dia:[['8h','Consultório: 15 a 25 consultas'],['11h','Biópsias e exéreses de lesões'],['14h','Procedimentos ou dermatoscopia digital'],['18h','Fim do expediente, sem sobreaviso']],
+merc:'Forte no setor privado, com peso relevante da dermatologia estética. Concorrência com não especialistas na estética e saturação nas capitais; boa demanda no interior.',
+perf:'Bom olho para padrões visuais, gosta de consultório, de procedimentos rápidos e de resultados visíveis.',
+pros:['Rotina controlável, entre as chamadas especialidades de estilo de vida','Clínica, cirurgia e estética juntas','Alto potencial de renda'],
+cons:['Uma das residências mais disputadas (32 candidatos por vaga)','Consultas curtas e alto volume','Pouca medicina hospitalar e sistêmica'],
+areas:['Cosmiatria','Cirurgia dermatológica e de Mohs','Dermatopatologia','Hansenologia'],
+nota:'Especialidade com maior proporção de mulheres no país: 80,6% (Demografia Médica 2025).',
+src:[['Estilo de vida controlável e Dermatologia (AMA Journal of Ethics)','https://journalofethics.ama-assn.org/article/influence-controllable-lifestyle-medical-student-specialty-choice/2006-08']]},
+{id:'infecto',n:'Infectologia',c:'INF',cat:'cli',acc:'Acesso direto',pt:'',pre:[0,0],dur:3,cv:4.33,vg:102,cvIn:4.33,esp:4801,renda:1,centro:1,vers:1,x:-.78,y:.08,
+p:{cir:-2,urg:0,long:1,hosp:1,sist:2,visual:0,fino:-2,grav:1,estilo:1,privado:-1,ciencia:1,social:2,forense:-1,estetica:-2},
+rot:'Interconsultas pelo hospital, controle de infecção hospitalar (CCIH), uso racional de antimicrobianos e ambulatórios de HIV, hepatites e tuberculose. Plantões moderados.',
+dia:[['8h','Interconsultas: febre no pós-operatório, bacteremia'],['10h','Reunião da CCIH e revisão de antimicrobianos'],['14h','Ambulatório de HIV e hepatites'],['17h','Discussão de culturas com o laboratório']],
+merc:'Todo hospital precisa de controle de infecção, o que sustenta a demanda; boa parte do trabalho é pública ou institucional. O consultório privado é mais restrito e a renda costuma ser moderada.',
+perf:'Raciocínio sistêmico, gosto por microbiologia e farmacologia, interesse em saúde pública e perfil de consultor.',
+pros:['Entrada pouco disputada (4 candidatos por vaga)','Acesso direto, sem pré-requisito','Impacto coletivo e valorização desde a pandemia'],
+cons:['Remuneração abaixo da média das 16','Mercado de consultório limitado','Muita interface institucional e burocrática'],
+areas:['Infecção hospitalar e CCIH','HIV/aids e hepatites','Medicina do viajante e imunizações','Gestão de antimicrobianos'],src:[]},
+{id:'medlegal',n:'Medicina Legal e Perícia Médica',c:'MLP',cat:'per',acc:'Acesso direto',pt:'',pre:[0,0],dur:3,cv:36.67,vg:3,cvIn:36.67,esp:1868,renda:2,centro:1,vers:1,x:-.12,y:-.55,
+p:{cir:-1,urg:-1,long:-2,hosp:-1,sist:1,visual:1,fino:0,grav:1,estilo:1,privado:-1,ciencia:0,social:1,forense:2,estetica:-2},
+rot:'Perícias e laudos: necropsias e lesões corporais no IML, perícias previdenciárias, trabalhistas, cíveis e securitárias. No IML a demanda é imprevisível; na perícia judicial a agenda é mais controlável.',
+dia:[['8h','Exames de lesão corporal no IML'],['10h','Necropsia de morte violenta'],['14h','Redação de laudos'],['16h','Audiência como perito judicial']],
+merc:'Carreira pública por concurso (perito legista, perito médico federal) e perícia judicial autônoma. O concurso não exige residência, mas a especialização pontua. Foi a especialidade que mais cresceu proporcionalmente na série da Demografia Médica 2025 (cerca de 600%).',
+perf:'Analítico, escreve bem, gosta de evidência e de Direito, tolera violência e morte sem precisar do vínculo terapêutico.',
+pros:['Estabilidade no serviço público','Agenda mais estruturada fora do IML','Mercado judicial em crescimento'],
+cons:['Pouquíssimas vagas de residência (3 no ENARE 2026/27)','Sem relação terapêutica com o paciente','Contato frequente com violência e conflito'],
+areas:['Tanatologia forense','Traumatologia forense','Perícia previdenciária','Perícia trabalhista e cível'],
+nota:'Duração retificada para 3 anos pelo CFM em 24/11/2026. O título também pode ser obtido pela AMB após anos de atuação comprovada.',
+src:[['Residência em Medicina Legal (Medway)','https://www.medway.com.br/conteudos/o-que-e-medicina-legal/'],['Médico perito sobre a rotina (Band, 2026)','https://www.band.com.br/educacao/queroestudarmedicina/noticias/medico-perito-explica-como-decisoes-podem-impactar-a-vida-das-pessoas-202605221407']]},
+{id:'neurocx',n:'Neurocirurgia',c:'NCR',cat:'cir',acc:'Acesso direto',pt:'',pre:[0,0],dur:5,cv:31.49,vg:37,cvIn:31.49,esp:3643,renda:3,centro:2,vers:0,x:.6,y:.93,
+p:{cir:2,urg:2,long:0,hosp:2,sist:0,visual:1,fino:2,grav:2,estilo:-2,privado:1,ciencia:1,social:-1,forense:-2,estetica:-2},
+rot:'Trauma cranioencefálico e raquimedular, tumores, doenças vasculares e coluna. Plantões e sobreaviso frequentes e cirurgias longas ao microscópio; especialistas descrevem a residência como uma das mais duras do país.',
+dia:[['6h','Visita na neuro-UTI'],['7h30','Microcirurgia de tumor cerebral'],['15h','Ambulatório de coluna'],['Madrugada','Sobreaviso: TCE grave no pronto-socorro']],
+merc:'Alto potencial de renda, com coluna e trauma como grandes volumes. Muitos trabalham em grupo para dividir o sobreaviso e ter folgas. Depende de hospitais com neuroimagem e UTI.',
+perf:'Precisão manual, calma sob pressão, tolerância a desfechos graves e disposição para anos de formação intensa.',
+pros:['Complexidade técnica máxima','Alto potencial de renda','Subáreas variadas: coluna, funcional, vascular, pediátrica'],
+cons:['5 anos, muitas vezes com anos opcionais','Sequelas e óbitos frequentes','Entrada disputada (31 candidatos por vaga) e rotina imprevisível'],
+areas:['Coluna','Funcional e dor','Neurovascular e endovascular','Neuro-oncologia','Neurocirurgia pediátrica'],
+nota:'Mais de 80% dos especialistas são homens (Demografia Médica 2025).',
+src:[['Prós e contras da Neurocirurgia (Estratégia MED)','https://med.estrategia.com/portal/residencia-medica/especialidades/vale-a-pena-fazer-residencia-de-neurocirurgia-saiba-os-pros-e-os-contras/']]},
+{id:'neuro',n:'Neurologia',c:'NEU',cat:'cli',acc:'Acesso direto',pt:'',pre:[0,0],dur:3,cv:24.39,vg:101,cvIn:24.39,esp:5866,renda:2,centro:1,vers:1,x:-.55,y:.5,
+p:{cir:-2,urg:1,long:2,hosp:0,sist:1,visual:1,fino:-1,grav:1,estilo:1,privado:1,ciencia:2,social:0,forense:-2,estetica:-2},
+rot:'Os primeiros anos concentram plantões (AVC, crises epilépticas) e enfermaria; depois vêm ambulatórios de epilepsia, cefaleia, demências, distúrbios do movimento e doenças desmielinizantes. Exame neurológico e localização da lesão são o centro do raciocínio.',
+dia:[['8h','Enfermaria: AVC e encefalites'],['11h','Chamado da emergência: protocolo de AVC'],['14h','Ambulatório de epilepsia ou Parkinson'],['17h','Laudo de EEG ou eletroneuromiografia']],
+merc:'Demanda crescente com o envelhecimento (AVC, demências, Parkinson). Consultório, neurofisiologia (EEG, ENMG), unidades de AVC e neuro-UTI.',
+perf:'Gosta de raciocínio anatômico, de doenças crônicas complexas e de acompanhar o paciente por anos.',
+pros:['Raciocínio de localização fascinante','Terapias novas (trombectomia, imunobiológicos)','Combina consultório e hospital'],
+cons:['Muitas doenças crônicas e degenerativas sem cura','Consultas longas','Entrada disputada (24 candidatos por vaga)'],
+areas:['Neurofisiologia clínica','Neurologia vascular','Medicina do sono','Dor','Neuroimunologia'],
+src:[['Rotina do residente de Neurologia (Sanar)','https://sanarmed.com/rotina-do-residente-de-neurologia/']]},
+{id:'oftalmo',n:'Oftalmologia',c:'OFT',cat:'cir',acc:'Acesso direto',pt:'',pre:[0,0],dur:3,cv:28.23,vg:137,cvIn:28.23,esp:16784,renda:3,centro:0,vers:1,x:.5,y:-.72,
+p:{cir:1,urg:-1,long:1,hosp:-2,sist:-2,visual:2,fino:2,grav:-2,estilo:2,privado:2,ciencia:1,social:0,forense:-2,estetica:1},
+rot:'Consultório com exames próprios (lâmpada de fenda, mapeamento de retina, tonometria) e cirurgias ambulatoriais curtas, como a de catarata. Poucas urgências.',
+dia:[['8h','Consultório: 20 a 30 pacientes'],['12h','Exames: OCT e campo visual'],['14h','Três cirurgias de catarata no centro ambulatorial'],['18h','Fim do dia, sem plantão']],
+merc:'Forte no privado, em clínicas de olhos; saturação nas capitais e boa demanda no interior. Exige investimento alto em equipamentos.',
+perf:'Gosta de precisão milimétrica, de tecnologia e de resolver problemas bem delimitados, com paciente satisfeito.',
+pros:['Rotina controlável','Clínica e microcirurgia na mesma especialidade','Alto potencial de renda'],
+cons:['Foco num único órgão, pouca medicina geral','Entrada disputada (28 candidatos por vaga)','Investimento em equipamentos para montar consultório'],
+areas:['Retina','Glaucoma','Córnea e cirurgia refrativa','Catarata','Plástica ocular','Estrabismo e oftalmopediatria'],src:[]},
+{id:'hemato',n:'Hematologia e Hemoterapia',c:'HEM',cat:'cli',acc:'Pré-requisito',pt:'Clínica Médica',pre:[2,2],dur:2,cv:3.35,vg:55,cvIn:ENT.cm,esp:3523,renda:2,centro:1,vers:1,x:-.42,y:.18,
+p:{cir:-1,urg:1,long:2,hosp:1,sist:1,visual:1,fino:-1,grav:2,estilo:0,privado:0,ciencia:2,social:0,forense:-2,estetica:-2},
+rot:'Enfermaria de onco-hematologia (leucemias, linfomas, mieloma), neutropenia febril, ambulatório de hematologia benigna (anemias, coagulopatias, hemoglobinopatias), banco de sangue e microscopia. Faz mielograma e biópsia de medula.',
+dia:[['7h','Visita na enfermaria de leucemias'],['10h','Mielograma e biópsia de medula'],['14h','Ambulatório de anemias e coagulopatias'],['16h','Revisão de lâminas e reunião de transplante']],
+merc:'Hemocentros, serviços privados de onco-hematologia, centros de transplante de medula e consultório de hematologia benigna.',
+perf:'Gosta de ciência, laboratório e microscópio, e aguenta carga emocional alta com pacientes jovens e graves.',
+pros:['Clínica, laboratório e procedimento juntos','Terapias em rápida evolução (alvo, CAR-T)','Vínculo longo com o paciente'],
+cons:['Carga emocional alta e intercorrências graves','4 anos no mínimo, mais 1 se fizer transplante de medula','A disputa real está na entrada da Clínica Médica'],
+areas:['Transplante de medula óssea','Hemoterapia e medicina transfusional','Hemostasia e trombose'],
+src:[['O que faz o hematologista (Medway)','https://www.medway.com.br/conteudos/o-que-faz-o-hematologista/']]},
+{id:'nefro',n:'Nefrologia',c:'NEF',cat:'cli',acc:'Pré-requisito',pt:'Clínica Médica',pre:[2,2],dur:2,cv:2.06,vg:82,cvIn:ENT.cm,esp:5769,renda:2,centro:0,vers:1,x:-.22,y:.36,
+p:{cir:-1,urg:1,long:2,hosp:1,sist:2,visual:-1,fino:-1,grav:1,estilo:-1,privado:0,ciencia:0,social:1,forense:-2,estetica:-2},
+rot:'Unidades de diálise, interconsultas de lesão renal aguda e distúrbios hidroeletrolíticos, ambulatório de doença renal crônica e glomerulopatias, transplante renal. Conforme o serviço, implanta cateter de diálise e faz biópsia renal.',
+dia:[['7h','Turno na unidade de hemodiálise'],['10h','Interconsultas: hipercalemia, lesão renal na UTI'],['14h','Ambulatório de glomerulopatias'],['Noite','Chamado para diálise de urgência']],
+merc:'A primeira porta costuma ser a clínica de diálise, presente também em cidades médias. A doença renal crônica cresce e a diálise peritoneal domiciliar se expande; grande parte da diálise é financiada pelo SUS.',
+perf:'Gosta de fisiologia, ácido-base e eletrólitos, de paciente crônico e de alternar clínica e procedimento.',
+pros:['R+ menos disputado das 16 (2 candidatos por vaga)','Mercado fora das capitais','Clínica, UTI e procedimentos'],
+cons:['Pacientes dependentes de diálise por anos','Chamados de urgência para diálise','Remuneração pressionada pelo financiamento da diálise'],
+areas:['Transplante renal','Diálise','Glomerulopatias','Nefrointensivismo'],
+src:[['Nefrologia: rotina e mercado (Sanar)','https://sanarmed.com/nefrologia-residencia-areas-de-atuacao-rotina-e-mais/'],['Carreira em Nefrologia (Afya)','https://portal.afya.com.br/carreira/guia-de-carreira-em-nefrologia-saiba-tudo-sobre-a-especialidade']]},
+{id:'onco',n:'Oncologia Clínica',c:'ONC',cat:'cli',acc:'Pré-requisito',pt:'Clínica Médica',pre:[2,2],dur:3,cv:2.76,vg:90,cvIn:ENT.cm,esp:4870,renda:3,centro:1,vers:0,x:-.72,y:-.38,
+p:{cir:-2,urg:0,long:2,hosp:-1,sist:1,visual:-1,fino:-2,grav:2,estilo:1,privado:1,ciencia:2,social:0,forense:-2,estetica:-2},
+rot:'Predominantemente ambulatorial e com poucos plantões: consultas de planejamento, quimioterapia e imunoterapia, reuniões multidisciplinares e cuidados paliativos. A residência é intensa; um ex-residente do ICESP relata folga só em fins de semana alternados.',
+dia:[['8h','Consultas de início de tratamento'],['11h','Reunião multidisciplinar com cirurgia, radioterapia e patologia'],['14h','Retornos e manejo de toxicidade'],['17h','Leitura de estudos e protocolos novos']],
+merc:'Em expansão com o envelhecimento e as novas terapias; clínicas privadas surgem em cidades médias e há pesquisa clínica com a indústria.',
+perf:'Comunica bem más notícias, gosta de ciência que muda todo ano e sustenta vínculos longos e intensos.',
+pros:['Ciência em rápida evolução','Rotina mais previsível que outras clínicas','Mercado em expansão'],
+cons:['5 anos de formação (2 + 3)','Carga emocional e terminalidade','Atualização constante obrigatória'],
+areas:['Tumores sólidos por sítio','Oncogeriatria','Oncogenética','Pesquisa clínica'],
+src:[['Residência em Oncologia (Sanar)','https://sanarmed.com/melhores-residencias-em-oncologia/'],['Relato de ex-residente do ICESP (Medway)','https://www.medway.com.br/conteudos/morte-e-protocolos-oncologia-e-isso-mesmo/']]},
+{id:'pneumo',n:'Pneumologia',c:'PNE',cat:'cli',acc:'Pré-requisito',pt:'Clínica Médica',pre:[2,2],dur:2,cv:3.00,vg:55,cvIn:ENT.cm,esp:4429,renda:2,centro:0,vers:2,x:-.42,y:-.18,
+p:{cir:-1,urg:1,long:2,hosp:0,sist:1,visual:1,fino:-1,grav:1,estilo:1,privado:1,ciencia:1,social:1,forense:-2,estetica:-2},
+rot:'Ambulatório de asma, DPOC, doenças intersticiais e tuberculose, laboratório de função pulmonar, broncoscopia, medicina do sono e interconsultas, inclusive na UTI.',
+dia:[['8h','Ambulatório de DPOC e asma'],['10h','Broncoscopia com lavado'],['14h','Laudos de espirometria e polissonografia'],['16h','Interconsulta na UTI: desmame ventilatório']],
+merc:'Consultório com função pulmonar e sono, endoscopia respiratória, UTI e serviços públicos de tuberculose; presente também fora das capitais.',
+perf:'Gosta de clínica com imagem e procedimentos, de acompanhar crônicos e de fisiologia respiratória.',
+pros:['Clínica, imagem e procedimento juntos','Rotina relativamente previsível','Muitas portas: sono, função pulmonar, broncoscopia, UTI'],
+cons:['Pacientes crônicos, muitos tabagistas, com adesão difícil','Procedimentos exigem formação extra','4 anos no total'],
+areas:['Endoscopia respiratória','Medicina do sono','Doenças intersticiais','Tisiologia'],src:[]},
+{id:'ccp',n:'Cirurgia de Cabeça e Pescoço',c:'CCP',cat:'cir',acc:'Pré-requisito',pt:'Cirurgia Geral ou Otorrino (3) ou Área Cirúrgica Básica (2)',pre:[2,3],dur:2,cv:2.47,vg:15,cvIn:ENT.cg,esp:1171,renda:2,centro:2,vers:0,x:.6,y:-.05,
+p:{cir:2,urg:0,long:1,hosp:1,sist:-1,visual:0,fino:2,grav:1,estilo:0,privado:1,ciencia:0,social:0,forense:-2,estetica:0},
+rot:'Cirurgias de tireoide e paratireoide, glândulas salivares e tumores de boca, faringe e laringe, com esvaziamentos cervicais. Forte componente oncológico e agenda majoritariamente eletiva.',
+dia:[['7h','Tireoidectomia total'],['10h','Ressecção de tumor de língua com esvaziamento cervical'],['15h','Ambulatório de nódulos de tireoide'],['17h','Reunião de oncologia de cabeça e pescoço']],
+merc:'Nicho: tireoide no setor privado e oncologia em centros de referência; divide território com otorrino e cirurgia geral. Menor número de especialistas entre as 16.',
+perf:'Gosta de anatomia fina e de oncologia cirúrgica, com paciência para cirurgias delicadas.',
+pros:['Anatomia nobre e cirurgia precisa','Agenda mais eletiva que outras cirúrgicas','R+ pouco disputado (2,5 candidatos por vaga)'],
+cons:['Mercado de nicho, concentrado em centros','Cirurgias com sequelas estéticas e funcionais','Exige passar antes pela entrada disputada da cirurgia'],
+areas:['Cirurgia crânio-maxilo-facial','Cirurgia endócrina cervical','Oncologia de cabeça e pescoço'],
+src:[['Matriz CNRM de Cabeça e Pescoço (2019)','https://abmes.org.br/public/arquivos/legislacoes/Resolucao-SESu-001-2019-04-04.pdf']]},
+{id:'plastica',n:'Cirurgia Plástica',c:'PLA',cat:'cir',acc:'Pré-requisito',pt:'Cirurgia Geral (3) ou Área Cirúrgica Básica (2)',pre:[2,3],dur:3,cv:11.28,vg:68,cvIn:ENT.cg,esp:6960,renda:3,centro:1,vers:1,x:.82,y:-.42,
+p:{cir:2,urg:-1,long:-1,hosp:0,sist:-1,visual:1,fino:2,grav:-1,estilo:1,privado:2,ciencia:0,social:-1,forense:-2,estetica:2},
+rot:'Cirurgias estéticas eletivas (mama, abdome, face) e reparadoras (queimados, reconstrução após câncer, microcirurgia), além de consultório. Na residência, plantões de queimados e trauma de face.',
+dia:[['7h','Mamoplastia ou abdominoplastia'],['11h','Curativos no centro de queimados'],['14h','Consultório: avaliação e alinhamento de expectativas'],['17h','Retornos de pós-operatório']],
+merc:'Fortemente privado e competitivo, com peso de marketing e redes sociais; renda alta, mas variável e sensível à economia. Reparadora no SUS e em hospitais oncológicos.',
+perf:'Senso estético, criatividade técnica, boa comunicação para alinhar expectativas e perfil empreendedor.',
+pros:['Resultados visíveis e pacientes gratos','Estética e reconstrução na mesma especialidade','Autonomia de consultório'],
+cons:['5 a 6 anos de formação','R+ mais disputado das 16 (11 candidatos por vaga)','Expectativas altas e risco de judicialização'],
+areas:['Atendimento ao queimado','Microcirurgia reconstrutiva','Cirurgia crânio-maxilo-facial'],
+src:[['Matriz CNRM de Cirurgia Plástica','https://www.gov.br/hubrasil/pt-br/hospitais-universitarios/regiao-nordeste/ch-ufc/ensino-e-pesquisa/residencia-medica-resmed/MatrizdeCompetnciasCirurgiaPlstica.pdf']]},
+{id:'vascular',n:'Cirurgia Vascular',c:'VAS',cat:'cir',acc:'Pré-requisito',pt:'Cirurgia Geral (3) ou Área Cirúrgica Básica (2)',pre:[2,3],dur:2,cv:2.60,vg:90,cvIn:ENT.cg,esp:5782,renda:2,centro:1,vers:1,x:.34,y:.28,
+p:{cir:2,urg:1,long:1,hosp:1,sist:0,visual:1,fino:1,grav:1,estilo:0,privado:1,ciencia:1,social:0,forense:-2,estetica:1},
+rot:'Varizes e flebologia no consultório, doença arterial periférica, pé diabético, aneurismas de aorta, acessos para hemodiálise e procedimentos endovasculares. Urgências de isquemia aguda e trauma vascular.',
+dia:[['8h','Consultório e doppler vascular'],['10h','Angioplastia de membro inferior'],['14h','Fístula arteriovenosa para hemodiálise'],['Noite','Sobreaviso: isquemia aguda de membro']],
+merc:'Amplo: flebologia no privado (relatos indicam que boa parte da rotina acaba nela), endovascular, acessos de diálise e pé diabético; presente em cidades médias.',
+perf:'Gosta de equilibrar consultório e centro cirúrgico, de tecnologia endovascular e de pacientes com várias comorbidades.',
+pros:['Equilíbrio entre consultório e cirurgia','Tecnologia endovascular','R+ pouco disputado (2,6 candidatos por vaga)'],
+cons:['Amputações e pacientes graves','Urgências noturnas','Exposição à radiação no endovascular'],
+areas:['Angiorradiologia e cirurgia endovascular','Ecografia vascular com doppler','Flebologia'],
+src:[['Cirurgia Vascular: rotina e mercado (Sanar)','https://sanarmed.com/conhecendo-a-especialidade-cirurgia-vascular/']]}
+];
+const SPI=Object.fromEntries(SP.map(s=>[s.id,s]));
+
+const CH=[
+ {n:'Ponto de partida',d:'Onde você está na decisão e o que mais pesa nela.'},
+ {n:'Quem é você',d:'Interesses e traços que costumam separar as especialidades.'},
+ {n:'Como você trabalha',d:'Procedimento ou raciocínio, a mão ou a caneta.'},
+ {n:'Rotina e ambiente',d:'Enfermaria, consultório, plantão e previsibilidade.'},
+ {n:'Paciente e vínculo',d:'Que paciente e que relação vão te sustentar por 30 anos.'},
+ {n:'Tempo e trajetória',d:'Duração, pré-requisito, prova e onde viver.'},
+ {n:'Mercado e valores',d:'Modelo de trabalho, renda e versatilidade.'}
+];
+
+const Q=[
+ {id:'q1',ch:0,t:'single',q:'Como você descreveria seu momento de decisão hoje?',o:[
+  {t:'Tenho duas ou três favoritas e preciso desempatar',x:{style:'desempate'}},
+  {t:'Gosto de várias e não consigo eliminar nenhuma',x:{style:'amplo'}},
+  {t:'Eu tinha uma certeza, mas ela se abalou',x:{style:'abalado'}},
+  {t:'Tenho medo de escolher errado e me arrepender',x:{style:'medo'}}]},
+ {id:'q2',ch:0,t:'multi',max:3,q:'O que mais pesa na sua dúvida?',h:'Escolha até 3. Esses fatores ganham peso extra no seu parecer.',o:[
+  {t:'Tempo de formação',x:{pri:'tempo'}},{t:'Medo de não passar na prova',x:{pri:'prova'}},
+  {t:'Qualidade de vida e rotina',x:{pri:'vida'}},{t:'Remuneração e mercado',x:{pri:'renda'}},
+  {t:'Não sei se gosto de operar',x:{pri:'operar'}},{t:'Expectativa da família ou de outras pessoas',x:{pri:'externo'}},
+  {t:'Pouca vivência prática nas áreas',x:{pri:'vivencia'}},{t:'Onde vou morar e trabalhar',x:{pri:'local'}}]},
+ {id:'q3',ch:1,t:'multi',max:2,q:'Fora da medicina, que tipo de atividade mais te dá energia?',h:'Escolha até 2.',o:[
+  {t:'Construir, consertar ou montar coisas com as mãos',v:{cir:2,fino:1}},
+  {t:'Investigar, resolver enigmas, entender como as coisas funcionam',v:{sist:2,ciencia:1,cir:-1}},
+  {t:'Ajudar, ensinar, cuidar de pessoas',v:{long:2,social:1}},
+  {t:'Criar, desenhar, cuidar de estética e detalhes visuais',v:{estetica:2,visual:1}},
+  {t:'Liderar, empreender, negociar',v:{privado:2,urg:1}},
+  {t:'Organizar, analisar documentos, seguir normas',v:{forense:1.5,estilo:1}}]},
+ {id:'q4',ch:1,t:'likert',q:'Eu me sinto mais realizado(a) resolvendo um problema com as mãos do que no papel.',m:{cir:1,fino:.5}},
+ {id:'q6',ch:1,t:'likert',q:'Diagnósticos difíceis me fascinam: gosto de pensar num caso por dias.',m:{sist:1,ciencia:.5,cir:-.5}},
+ {id:'q7',ch:1,t:'likert',q:'Tenho paciência para tarefas minuciosas que exigem precisão milimétrica.',m:{fino:1}},
+ {id:'q8',ch:1,t:'likert',q:'Lido bem com pressão aguda, quando um erro tem consequência imediata.',m:{urg:1,grav:.5}},
+ {id:'q14',ch:1,t:'likert',q:'Reconheço padrões visuais com facilidade: lesões de pele, lâminas, imagens.',m:{visual:1}},
+ {id:'s1',ch:1,t:'scene',q:'Segunda-feira, 7h. Qual agenda você abre com mais vontade?',o:[
+  {t:'Duas tireoidectomias e um esvaziamento cervical no centro cirúrgico',sp:'ccp'},
+  {t:'Visita à unidade de diálise e ambulatório de doença renal crônica',sp:'nefro'},
+  {t:'Mapeamento de retina pela manhã e três cirurgias de catarata à tarde',sp:'oftalmo'},
+  {t:'Enfermaria de 14 leitos com pacientes multimórbidos para organizar',sp:'cm'}]},
+ {id:'s2',ch:1,t:'scene',q:'Plantão de sábado, 2h da manhã. Qual chamado você quer atender?',o:[
+  {t:'Dissecção aguda de aorta a caminho do centro cirúrgico',sp:'ccv'},
+  {t:'Hematoma subdural agudo num paciente que rebaixou a consciência',sp:'neurocx'},
+  {t:'Abdome agudo perfurativo que precisa de laparotomia',sp:'cg'},
+  {t:'AVC isquêmico dentro da janela para trombólise',sp:'neuro'}]},
+ {id:'q9',ch:2,t:'single',q:'No internato ou na residência, qual momento mais te fez pensar “é isso”?',dims:['cir','hosp','sist'],o:[
+  {t:'Fechar a pele no fim de uma cirurgia que deu certo',v:{cir:2,fino:1,hosp:1}},
+  {t:'Ajustar o tratamento e ver o paciente melhorar dia após dia na enfermaria',v:{cir:-2,sist:1,hosp:1,long:1}},
+  {t:'Fazer o diagnóstico em que ninguém tinha pensado',v:{sist:2,cir:-1,ciencia:1}},
+  {t:'Resolver a queixa no consultório e ver o paciente sair satisfeito',v:{hosp:-2,estetica:1,estilo:1}}]},
+ {id:'q10',ch:2,t:'pair',q:'Este ou aquele: onde você passaria a maior parte da semana?',dims:['cir','hosp'],o:[
+  {t:'Centro cirúrgico',s:'Foco no procedimento',ic:'or',v:{cir:2,hosp:1}},
+  {t:'Consultório',s:'Foco na consulta',ic:'of',v:{cir:-1,hosp:-2}}]},
+ {id:'q11',ch:2,t:'single',q:'Qual é a sua relação com procedimentos?',dims:['cir'],o:[
+  {t:'Quero que sejam o centro da minha vida profissional',v:{cir:2},x:{surg:'only'}},
+  {t:'Gosto de procedimentos rápidos e ambulatoriais, mas não de grandes cirurgias',v:{cir:.5,fino:1,hosp:-1}},
+  {t:'Faço quando preciso, mas não é o que me move',v:{cir:-1}},
+  {t:'Prefiro evitar: meu forte é pensar e conversar',v:{cir:-2},x:{surg:'none'}}]},
+ {id:'q12',ch:2,t:'likert',q:'Ficaria feliz passando de 4 a 8 horas em pé, operando, várias vezes por semana.',m:{cir:1.5,estilo:-.5}},
+ {id:'q37',ch:2,t:'likert',q:'Gosto de ser chamado(a) por outros médicos para opinar em casos difíceis.',m:{sist:1,hosp:.5,cir:-.5}},
+ {id:'s3',ch:2,t:'scene',q:'Qual caso você levaria para apresentar num congresso?',o:[
+  {t:'Leucemia aguda com mutação rara que respondeu à terapia-alvo',sp:'hemato'},
+  {t:'Melanoma metastático com resposta completa à imunoterapia',sp:'onco'},
+  {t:'Surto de fungo multirresistente na UTI que você ajudou a controlar',sp:'infecto'},
+  {t:'Doença pulmonar intersticial de diagnóstico difícil, fechado em reunião multidisciplinar',sp:'pneumo'}]},
+ {id:'s4',ch:2,t:'scene',q:'Qual resultado te daria mais orgulho?',o:[
+  {t:'Reconstruir a mama de uma paciente após a mastectomia',sp:'plastica'},
+  {t:'Salvar uma perna da amputação com uma angioplastia',sp:'vascular'},
+  {t:'Um laudo que esclareceu a causa de uma morte e mudou o rumo de um processo',sp:'medlegal'},
+  {t:'Controlar uma psoríase grave que isolava o paciente socialmente',sp:'derm'}]},
+ {id:'q15',ch:3,t:'single',q:'Qual formato de visita ou atendimento combina mais com você?',dims:['hosp','sist'],o:[
+  {t:'Visitas longas na enfermaria, discutindo cada paciente em detalhe',v:{hosp:2,sist:2}},
+  {t:'Consultas de duração média, acompanhando o mesmo paciente por anos',v:{long:2,hosp:-1}},
+  {t:'Atendimentos curtos e objetivos, com alto volume e resolução rápida',v:{hosp:-2,sist:-2,estilo:1,privado:1}},
+  {t:'Visita rápida: meu tempo de verdade é no procedimento',v:{cir:2,hosp:1}}]},
+ {id:'q16',ch:3,t:'likert',q:'Prefiro o ambiente hospitalar (UTI, enfermaria, pronto-socorro) ao consultório.',m:{hosp:1.5}},
+ {id:'q17',ch:3,t:'likert',q:'Plantões noturnos e sobreaviso são aceitáveis para mim no longo prazo, depois da residência.',m:{estilo:-1.5,urg:.5}},
+ {id:'q18',ch:3,t:'single',q:'Quantas horas por semana você se imagina trabalhando aos 40 anos?',dims:['estilo'],o:[
+  {t:'Até 30 horas',v:{estilo:2}},{t:'Cerca de 40 horas',v:{estilo:1}},{t:'Cerca de 50 horas',v:{estilo:0}},{t:'Cerca de 60 horas',v:{estilo:-1}},{t:'70 horas ou mais',v:{estilo:-2}}]},
+ {id:'q19',ch:3,t:'likert',q:'Ser chamado(a) de madrugada para resolver uma urgência me energiza mais do que me desgasta.',m:{urg:1.5,estilo:-1}},
+ {id:'q20',ch:3,t:'single',q:'Qual é o seu ritmo ideal?',dims:['estilo','urg'],o:[
+  {t:'Agenda previsível, conhecida com semanas de antecedência',v:{estilo:2,urg:-1}},
+  {t:'Previsível na maior parte, com urgências ocasionais',v:{estilo:1}},
+  {t:'Variado: cada dia diferente',v:{estilo:-1,urg:1}},
+  {t:'Intenso e imprevisível: é o preço de fazer o que amo',v:{estilo:-2,urg:2}}]},
+ {id:'s5',ch:3,t:'scene',q:'Que habilidade você gostaria de dominar como poucos?',o:[
+  {t:'Microcirurgia sob microscópio em estruturas de milímetros',sp:'neurocx'},
+  {t:'Dermatoscopia e cirurgia micrográfica de tumores de pele',sp:'derm'},
+  {t:'Prescrição de diálise e manejo do transplante renal',sp:'nefro'},
+  {t:'Broncoscopia e interpretação de polissonografia',sp:'pneumo'}]},
+ {id:'q21',ch:4,t:'likert',q:'Gosto de construir vínculo e acompanhar o mesmo paciente por muitos anos.',m:{long:1.5}},
+ {id:'q22',ch:4,t:'likert',q:'Consigo lidar com morte, terminalidade e más notícias como parte frequente da rotina.',m:{grav:1.5}},
+ {id:'q23',ch:4,t:'likert',q:'Prefiro tratar o que pode ser resolvido de forma definitiva a manejar doenças crônicas.',m:{long:-1,cir:.5}},
+ {id:'q24',ch:4,t:'likert',q:'Me motiva melhorar autoestima e qualidade de vida, mesmo sem risco de vida envolvido.',m:{estetica:1.5,grav:-.5}},
+ {id:'q25',ch:4,t:'single',q:'Que tipo de paciente mais te atrai?',dims:['grav','long','estetica'],o:[
+  {t:'O grave e instável, que precisa de mim agora',v:{grav:2,urg:2,hosp:1}},
+  {t:'O complexo, com várias doenças interagindo',v:{sist:2,hosp:1,grav:1}},
+  {t:'O crônico, que confia em mim há anos',v:{long:2}},
+  {t:'O saudável, que quer melhorar algo específico',v:{estetica:2,grav:-2,privado:1}},
+  {t:'Prefiro analisar o caso, o laudo, a prova, sem um paciente “meu”',v:{forense:2,long:-2}}]},
+ {id:'q26',ch:4,t:'likert',q:'Me sinto bem numa área em que a ciência muda rápido e preciso estudar drogas e protocolos novos todo ano.',m:{ciencia:1.5}},
+ {id:'q27',ch:4,t:'likert',q:'Saúde pública me interessa de verdade: epidemias, HIV, tuberculose, infecção hospitalar, SUS.',m:{social:1.5}},
+ {id:'q28',ch:4,t:'likert',q:'Investigação, laudos e a interface entre medicina e Justiça despertam minha curiosidade.',m:{forense:1.5}},
+ {id:'s6',ch:4,t:'scene',q:'Qual destas conversas você conduziria melhor?',o:[
+  {t:'Explicar o plano de quimioterapia e o prognóstico a um paciente e sua família',sp:'onco'},
+  {t:'Convencer um jovem recém-diagnosticado com HIV a aderir ao tratamento',sp:'infecto'},
+  {t:'Alinhar expectativas realistas antes de uma cirurgia estética',sp:'plastica'},
+  {t:'Explicar a um juiz, em audiência, o nexo causal de uma lesão',sp:'medlegal'}]},
+ {id:'s7',ch:4,t:'scene',q:'Qual bastidor te atrai mais?',o:[
+  {t:'Revisar a lâmina de sangue periférico e o mielograma ao microscópio',sp:'hemato'},
+  {t:'Planejar uma revascularização miocárdica com circulação extracorpórea',sp:'ccv'},
+  {t:'Ajustar o tratamento de uma epilepsia refratária olhando o EEG',sp:'neuro'},
+  {t:'Estadiar e planejar a ressecção de um tumor de boca',sp:'ccp'}]},
+ {id:'q29',ch:5,t:'single',q:'Até quantos anos de residência você aceita para chegar ao título?',h:'Inclui o pré-requisito. Exemplo: 2 anos de Clínica Médica + 2 de Nefrologia = 4.',o:[
+  {t:'2 anos',x:{ymax:2}},{t:'3 anos',x:{ymax:3}},{t:'4 anos',x:{ymax:4}},{t:'5 anos',x:{ymax:5}},{t:'6 anos ou mais, se valer a pena',x:{ymax:7}}]},
+ {id:'q30',ch:5,t:'single',q:'Como você vê fazer 2 ou 3 anos de Clínica Médica ou Cirurgia antes da especialidade?',o:[
+  {t:'Ótimo: quero uma base sólida antes de me especializar',x:{pre:'bom'}},
+  {t:'Aceitável, se a especialidade valer a pena',x:{pre:'ok'}},
+  {t:'Prefiro entrar direto na especialidade',x:{pre:'direto'}},
+  {t:'Me desanima muito',x:{pre:'nao'}}]},
+ {id:'q31',ch:5,t:'single',q:'E a concorrência das provas?',o:[
+  {t:'Topo estudar um ou dois anos a mais pela vaga que quero',x:{conc:'alta'}},
+  {t:'Encaro uma prova difícil, mas não quero ficar anos tentando',x:{conc:'media'}},
+  {t:'Prefiro áreas com mais chance de aprovação',x:{conc:'baixa'}}]},
+ {id:'q33',ch:5,t:'single',q:'Onde você se imagina trabalhando daqui a 10 anos?',o:[
+  {t:'Capital ou grande centro',x:{geo:'capital'}},{t:'Cidade média, de 100 a 500 mil habitantes',x:{geo:'media'}},
+  {t:'Cidade pequena ou interior',x:{geo:'pequena'}},{t:'Tanto faz, vou onde a carreira levar',x:{geo:'qualquer'}}]},
+ {id:'q34',ch:6,t:'single',q:'Qual modelo de trabalho te atrai mais?',dims:['privado'],o:[
+  {t:'Consultório ou clínica própria: ser dono(a) do meu negócio',v:{privado:2}},
+  {t:'Hospital privado ou grupo médico, com volume e equipe',v:{privado:1,hosp:1}},
+  {t:'Serviço público ou universitário, com ensino e pesquisa',v:{privado:-2,social:1,ciencia:.5}},
+  {t:'Concurso público, com carreira e horário definidos',v:{privado:-2,estilo:1,forense:1}}]},
+ {id:'q35',ch:6,t:'likert',q:'Renda alta é decisiva para mim: aceito mais anos de formação e rotina pesada por ela.',m:{privado:.5},x:'income'},
+ {id:'q36',ch:6,t:'likert',q:'Prefiro uma especialidade com muitas portas (plantão, hospitalista, UTI, ambulatório) a uma muito nichada.',m:{sist:.5},x:'vers'},
+ {id:'s8',ch:6,t:'scene',q:'Daqui a 10 anos, qual rotina parece mais com você?',o:[
+  {t:'Clínica de olhos com agenda cheia e centro cirúrgico ambulatorial',sp:'oftalmo'},
+  {t:'Ser a referência clínica do hospital: hospitalista, UTI ou enfermaria',sp:'cm'},
+  {t:'Cirurgião(ã) de confiança do pronto-socorro e do hospital regional',sp:'cg'},
+  {t:'Clínica vascular com doppler, escleroterapia e procedimentos endovasculares',sp:'vascular'}]}
+];
+const QN=Q.length;
+const STEPS=[];
+CH.forEach((c,ci)=>{STEPS.push({k:'intro',ci});Q.filter(q=>q.ch===ci).forEach(q=>STEPS.push({k:'q',q}));if(ci<CH.length-1)STEPS.push({k:'ins',ci});});
+const LK=['Discordo totalmente','Discordo','Neutro','Concordo','Concordo totalmente'];
+const PRI={tempo:'tempo de formação',prova:'concorrência da prova',vida:'qualidade de vida',renda:'remuneração e mercado',operar:'relação com a cirurgia',externo:'expectativa de terceiros',vivencia:'vivência prática',local:'onde morar'};
+
+let st={a:{},i:0,done:false};
+const KEY='anamnese-residencia-v1';
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.a)st=j}catch(e){}}
+const answered=()=>Q.filter(q=>has(q.id)).length;
+function has(id){const a=st.a[id];return a!==undefined&&a!==null&&!(Array.isArray(a)&&!a.length)}
+
+/* ---------- scoring ---------- */
+function compute(){
+ const sum={},w={};DK.forEach(k=>{sum[k]=0;w[k]=0});
+ const fl={pri:[],style:null,ymax:null,pre:null,conc:null,geo:null,surg:null,income:0,vers:0};
+ const aff={};SP.forEach(s=>aff[s.id]=0);let scenes=0;
+ const add=(k,v,wt)=>{if(k in sum){sum[k]+=v*wt;w[k]+=wt}};
+ Q.forEach(q=>{
+  if(!has(q.id))return;const a=st.a[q.id];
+  if(q.t==='likert'){for(const k in q.m){add(k,a*Math.sign(q.m[k]),Math.abs(q.m[k]))}if(q.x==='income')fl.income=a;if(q.x==='vers')fl.vers=a;return}
+  if(q.t==='scene'){aff[q.o[a].sp]+=1;scenes++;return}
+  if(q.t==='multi'){a.forEach(i=>{const o=q.o[i];for(const k in (o.v||{}))add(k,o.v[k],1);if(o.x&&o.x.pri)fl.pri.push(o.x.pri)});return}
+  if(q.t==='pair'&&a===2){(q.dims||[]).forEach(k=>add(k,0,1));return}
+  const o=q.o[a];const v=o.v||{};const keys=new Set([...(q.dims||[]),...Object.keys(v)]);
+  keys.forEach(k=>add(k,v[k]||0,1));
+  if(o.x){for(const k in o.x)fl[k]=o.x[k]}
+ });
+ const U={},I={};const mult={};DK.forEach(k=>mult[k]=1);mult.cir=1.3;
+ if(fl.pri.includes('vida'))mult.estilo=1.6;
+ if(fl.pri.includes('operar'))mult.cir*=1.3;
+ if(fl.pri.includes('renda'))mult.privado=1.3;
+ DK.forEach(k=>{U[k]=w[k]?clamp(sum[k]/w[k],-2,2):0;I[k]=w[k]?(.35+Math.abs(U[k])/2)*mult[k]*Math.min(1,.5+w[k]/4):0});
+ const P=n=>fl.pri.includes(n);
+ const res=SP.map(s=>{
+  let num=0,den=0;DK.forEach(k=>{num+=I[k]*Math.abs(U[k]-s.p[k]);den+=I[k]*4});
+  const fit=den?1-num/den:.5;const A=scenes?aff[s.id]/2:0;
+  let f=.78*fit+.22*A;const attn=[],good=[];
+  const tmin=s.pre[0]+s.dur;
+  if(fl.ymax&&tmin>fl.ymax){const d=.05*(tmin-fl.ymax)*(P('tempo')?1.5:1);f-=d;attn.push(`Formação de ${tmin} anos ou mais, acima do limite de ${fl.ymax} anos que você indicou.`)}
+  if(s.pre[1]>0){if(fl.pre==='bom'){f+=.03;good.push('Você valoriza uma base de '+(s.cat==='cli'?'Clínica Médica':'cirurgia')+' antes de se especializar.')}
+   else if(fl.pre==='direto'){f-=.04;attn.push(`Exige pré-requisito (${s.pt}), e você prefere entrar direto.`)}
+   else if(fl.pre==='nao'){f-=.09;attn.push(`Exige pré-requisito (${s.pt}), algo que te desanima.`)}}
+  const cm=P('prova')?1.5:1;let cp=0;
+  if(fl.conc==='baixa'){cp=s.cvIn>=25?.05:s.cvIn>=18?.025:0}else if(fl.conc==='media'){cp=s.cvIn>=30?.025:0}
+  if(cp){f-=cp*cm;attn.push(`Entrada muito disputada: ${nf(s.cvIn,1)} candidatos por vaga no ENARE 2026/27${s.pre[1]?' (na entrada do pré-requisito)':''}.`)}
+  const gm=P('local')?1.5:1;let gp=0;
+  if(fl.geo==='pequena')gp=s.centro===2?.06:s.centro===1?.025:0;else if(fl.geo==='media')gp=s.centro===2?.03:0;
+  if(gp){f-=gp*gm;attn.push(`Mercado concentrado em centros maiores, e você quer viver em cidade ${fl.geo==='pequena'?'pequena':'média'}.`)}
+  if(fl.surg==='only'){if(s.p.cir<=-1){f-=.10;attn.push('Você quer o procedimento no centro da carreira; aqui ele é secundário.')}else if(s.p.cir<2)f-=.03}
+  if(fl.surg==='none'){if(s.p.cir>=2){f-=.12;attn.push('Você prefere evitar cirurgia, e esta é uma especialidade cirúrgica.')}else if(s.p.cir===1)f-=.04}
+  if(fl.income>0)f+=.015*fl.income*(s.renda-2)*(P('renda')?1.5:1);
+  f+=.012*fl.vers*(s.vers-1);
+  const m=DK.map(k=>({k,sc:I[k]*Math.min(Math.abs(U[k]),Math.abs(s.p[k])),ok:Math.abs(U[k])>=.7&&Math.abs(s.p[k])>=1&&Math.sign(U[k])===Math.sign(s.p[k])&&(U[k]>0||!LOX.includes(k))})).filter(x=>x.ok).sort((a,b)=>b.sc-a.sc).slice(0,3);
+  const why=m.map(x=>{const d=DIMS.find(d=>d.k===x.k);return `Você busca ${U[x.k]>0?d.hi:d.lo}, e a ${s.n} é forte nisso.`}).concat(good);
+  const mm=DK.map(k=>({k,sc:I[k]*Math.abs(U[k]-s.p[k]),gap:Math.abs(U[k]-s.p[k])})).filter(x=>x.gap>=2&&Math.abs(U[x.k])>=.7).sort((a,b)=>b.sc-a.sc).slice(0,1);
+  mm.forEach(x=>{const d=DIMS.find(d=>d.k===x.k);attn.unshift(`Você indicou preferência por ${U[x.k]>0?d.hi:d.lo}; aqui o perfil é de ${s.p[x.k]>0?d.hi:d.lo}.`)});
+  return {s,fit,A,pct:Math.round(clamp(f,.01,.99)*100),why,attn:attn.slice(0,3)};
+ }).sort((a,b)=>b.pct-a.pct||b.fit-a.fit);
+ return {U,I,w,fl,res,aff};
+}
+function archetype(U){
+ if(U.forense>=1.2)return{n:'Perito(a) analítico(a)',d:'Você se interessa pela medicina como evidência: investigar, documentar e esclarecer.'};
+ if(U.cir>=.8&&(U.urg>=.5||U.grav>=.8))return{n:'Intervencionista de alta complexidade',d:'Você se energiza com o procedimento que muda o desfecho na hora, mesmo à custa de uma rotina imprevisível.'};
+ if(U.cir>=.6&&U.estetica>=.6)return{n:'Cirurgião(ã) de forma e função',d:'Você quer operar com resultado visível e paciente eletivo, com espaço para consultório e criatividade.'};
+ if(U.cir>-.3&&(U.fino>=.8||U.visual>=.8)&&U.estilo>=.5)return{n:'Especialista de precisão',d:'Você valoriza detalhe, técnica fina e uma rotina sob controle.'};
+ if(U.cir>=.8)return{n:'Perfil cirúrgico',d:'Você quer o centro cirúrgico como base da carreira.'};
+ if(U.cir<=-.3&&U.long>U.sist&&U.long>=.8&&(U.ciencia>=.8||U.grav>=.8))return{n:'Especialista longitudinal de alta complexidade',d:'Você quer conduzir doenças graves por anos, com ciência que muda rápido e vínculo forte com o paciente.'};
+ if(U.cir<=-.3&&U.sist>=.8&&U.sist>=U.long)return{n:'Clínico(a) investigador(a)',d:'Você gosta do caso difícil, do paciente complexo e do raciocínio diagnóstico de ponta a ponta.'};
+ if(U.cir<=0&&U.long>=.8)return{n:'Especialista longitudinal',d:'Você quer conhecer seus pacientes por anos e acompanhar doenças crônicas de perto.'};
+ if(U.social>=1)return{n:'Clínico(a) de saúde coletiva',d:'Você pensa no paciente e na população ao mesmo tempo.'};
+ return{n:'Perfil híbrido',d:'Você transita entre raciocínio clínico e procedimento; especialidades com os dois lados tendem a te servir melhor.'};
+}
+function axisLabel(c){return c<=-1?'claramente clínico':c<=-.3?'clínico, com abertura a procedimentos':c<.3?'híbrido entre clínica e cirurgia':c<1?'cirúrgico, com apreço pela clínica':'claramente cirúrgico'}
+const totTxt=s=>s.pre[0]===s.pre[1]?`${s.pre[0]+s.dur} anos`:`${s.pre[0]+s.dur} a ${s.pre[1]+s.dur} anos`;
+const accTxt=s=>s.pre[1]?`Pré-requisito: ${s.pt}`:'Acesso direto';
+const prevOf=s=>PREV[s.p.estilo+2];
+function startYear(){const d=new Date();return d.getMonth()<2?d.getFullYear():d.getFullYear()+1}
+const endTxt=s=>{const y=startYear();return s.pre[0]===s.pre[1]?`fev/${y+s.pre[0]+s.dur}`:`fev/${y+s.pre[0]+s.dur} a fev/${y+s.pre[1]+s.dur}`};
+const colOf=s=>`var(--${s.cat})`;
+
+/* ---------- map ---------- */
+const maps=[];
+function mapSetup(el,opt){
+ const svg=el.querySelector('svg');const o={el,svg,opt,sel:null};maps.push(o);
+ const ro=new ResizeObserver(()=>drawMap(o));ro.observe(el);o.ro=ro;
+ svg.addEventListener('click',e=>{const g=e.target.closest('.dotg');if(!g)return;o.sel=g.dataset.id;drawMap(o);opt.onPick&&opt.onPick(g.dataset.id)});
+ svg.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.dotg')){e.preventDefault();const id=e.target.closest('.dotg').dataset.id;o.sel=id;drawMap(o);opt.onPick&&opt.onPick(id)}});
+ return o;
+}
+function drawMap(o){
+ const W=o.el.clientWidth,H=o.el.clientHeight;if(!W||!H)return;
+ const sm=W<520,r=sm?15:19,M={t:30,b:30,l:30,r:30};
+ const px=x=>M.l+(x+1)/2*(W-M.l-M.r),py=y=>M.t+(1-y)/2*(H-M.t-M.b);
+ const you=o.opt.you&&o.opt.you();
+ const pts=SP.map(s=>({s,x:px(s.x),y:py(s.y)}));
+ const yp=you?{x:px(you.x),y:py(you.y)}:null;
+ for(let it=0;it<80;it++){for(let i=0;i<pts.length;i++){for(let j=i+1;j<pts.length;j++){const a=pts[i],b=pts[j];let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01;const need=2*r+5;if(d<need){const p=(need-d)/2;dx/=d;dy/=d;a.x-=dx*p;a.y-=dy*p;b.x+=dx*p;b.y+=dy*p}}
+  if(yp){const a=pts[i];let dx=a.x-yp.x,dy=a.y-yp.y,d=Math.hypot(dx,dy)||.01;const need=r+22;if(d<need){a.x+=dx/d*(need-d);a.y+=dy/d*(need-d)}}
+  pts[i].x=clamp(pts[i].x,M.l+r,W-M.r-r);pts[i].y=clamp(pts[i].y,M.t+r,H-M.b-r)}}
+ const hl=o.opt.hl?o.opt.hl():[];
+ let h=`<rect x="${M.l}" y="${M.t}" width="${(W-M.l-M.r)/2}" height="${H-M.t-M.b}" fill="var(--cli)" opacity=".06"/><rect x="${W/2}" y="${M.t}" width="${(W-M.l-M.r)/2}" height="${H-M.t-M.b}" fill="var(--cir)" opacity=".06"/>`;
+ h+=`<line x1="${W/2}" y1="${M.t}" x2="${W/2}" y2="${H-M.b}" stroke="var(--line)" stroke-dasharray="4 4"/><line x1="${M.l}" y1="${H/2}" x2="${W-M.r}" y2="${H/2}" stroke="var(--line)" stroke-dasharray="4 4"/>`;
+ h+=`<text x="${W/2}" y="19" text-anchor="middle" fill="var(--mut)" font-size="13">Agudo e imprevisível</text><text x="${W/2}" y="${H-10}" text-anchor="middle" fill="var(--mut)" font-size="13">Eletivo e previsível</text>`;
+ h+=`<text transform="translate(19 ${H/2}) rotate(-90)" text-anchor="middle" fill="var(--cli)" font-size="13" font-weight="700">Clínico</text><text transform="translate(${W-12} ${H/2}) rotate(90)" text-anchor="middle" fill="var(--cir)" font-size="13" font-weight="700">Cirúrgico</text>`;
+ pts.forEach(p=>{const s=p.s,k=hl.indexOf(s.id),sel=o.sel===s.id;
+  h+=`<g class="dotg" data-id="${s.id}" tabindex="0" role="button" aria-label="${esc(s.n)}">${k>=0?`<circle cx="${p.x}" cy="${p.y}" r="${r+5}" fill="none" stroke="var(--acc)" stroke-width="3"/>`:''}<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${colOf(s)}" stroke="${sel?'var(--ink)':'var(--bg)'}" stroke-width="${sel?3:1.5}"/><text x="${p.x}" y="${p.y+4}" text-anchor="middle">${s.c}</text><title>${esc(s.n)}</title></g>`});
+ if(yp){const ly=yp.y<M.t+30?yp.y+26:yp.y-14;h+=`<path d="M${yp.x} ${yp.y-10}L${yp.x+10} ${yp.y}L${yp.x} ${yp.y+10}L${yp.x-10} ${yp.y}Z" fill="var(--acc)" stroke="var(--bg)" stroke-width="2"/><text x="${yp.x}" y="${ly}" text-anchor="middle" fill="var(--acc)" font-weight="700" font-size="14">Você</text>`}
+ o.svg.setAttribute('viewBox',`0 0 ${W} ${H}`);o.svg.innerHTML=h;
+}
+
+/* ---------- views ---------- */
+const VIEWS=['inicio','entrevista','resultado','especialidades'];
+function route(){
+ let h=location.hash.slice(1)||'inicio';if(!VIEWS.includes(h))h='inicio';
+ if(h==='resultado'&&!st.done){h='inicio';history.replaceState(null,'','#inicio')}
+ VIEWS.forEach(v=>{$('#v-'+v).hidden=v!==h});
+ document.querySelectorAll('.nav a').forEach(a=>{if(a.dataset.r===h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ $('#navres').hidden=!st.done;
+ if(h==='inicio')renderHome();
+ if(h==='entrevista')renderStep();
+ if(h==='resultado')renderResult();
+ if(h==='especialidades')renderCat();
+ window.scrollTo(0,0);
+}
+let homeMap=null;
+function renderHome(){
+ const n=answered();
+ $('#homecta').innerHTML=st.done?`<a class="btn acc" href="#resultado">Ver meu parecer</a><button class="btn ghost" id="redo">Refazer a entrevista</button>`
+  :n?`<a class="btn acc" href="#entrevista">Continuar (${n} de ${QN})</a><button class="btn ghost" id="redo">Recomeçar</button>`
+  :`<a class="btn acc" href="#entrevista">Começar a entrevista</a><a class="btn ghost" href="#especialidades">Ver as 16 fichas</a>`;
+ const rd=$('#redo');if(rd)rd.onclick=()=>confirmReset(rd);
+ $('#homechaps').innerHTML=CH.map((c,i)=>{const qs=Q.filter(q=>q.ch===i);const d=qs.every(q=>has(q.id));return `<div class="chap${d?' done':''}"><b>${esc(c.n)}</b><span class="mut small">${qs.length} perguntas${d?' · concluído':''}</span><p class="small" style="margin:6px 0 0">${esc(c.d)}</p></div>`}).join('');
+ $('#homemeth').innerHTML=methHTML();
+ if(!homeMap)homeMap=mapSetup($('#homemap'),{onPick:id=>{const s=SPI[id];$('#homepick').innerHTML=`<div><b>${esc(s.n)}</b><div class="chips" style="margin-top:6px"><span class="chip ${s.cat}">${CAT[s.cat]}</span><span class="chip">${totTxt(s)}</span><span class="chip">${s.pre[1]?'Pré-requisito':'Acesso direto'}</span><span class="chip">${nf(s.cv,1)} cand./vaga${s.pre[1]?' no R+':''}</span></div></div><button class="btn ghost" data-dos="${s.id}">Abrir dossiê</button>`}});
+ else drawMap(homeMap);
+}
+function confirmReset(btn){
+ const box=document.createElement('span');box.className='row';box.innerHTML=`<span class="small">Apagar todas as respostas?</span><button class="btn acc" id="rsy">Sim, recomeçar</button><button class="btn ghost" id="rsn">Cancelar</button>`;
+ btn.replaceWith(box);$('#rsy').onclick=()=>{st={a:{},i:0,done:false};save();location.hash='#entrevista';route()};$('#rsn').onclick=renderHome;
+}
+
+/* ---------- interview ---------- */
+function stepIdxValid(){st.i=clamp(st.i|0,0,STEPS.length-1)}
+function drawEcg(anim){
+ const s=$('#ecg');const W=s.clientWidth||600,H=34,mid=20,seg=W/QN,k=answered();
+ let d='',last='';
+ for(let i=0;i<k;i++){const x=i*seg;const b=`M${x} ${mid}L${x+seg*.38} ${mid}L${x+seg*.45} ${mid+3}L${x+seg*.52} ${mid-13}L${x+seg*.6} ${mid+7}L${x+seg*.67} ${mid}L${x+seg} ${mid}`;if(i===k-1&&anim)last=b;else d+=b}
+ let ticks='';let c=0;CH.forEach((ch,ci)=>{c+=Q.filter(q=>q.ch===ci).length;if(ci<CH.length-1)ticks+=`<line x1="${c*seg}" x2="${c*seg}" y1="${H-5}" y2="${H}" stroke="var(--mut)"/>`});
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ s.innerHTML=`<line x1="${k*seg}" x2="${W}" y1="${mid}" y2="${mid}" stroke="var(--line)" stroke-width="2" stroke-dasharray="3 4"/>${ticks}<path d="${d}" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round"/>${last?`<path class="beat" d="${last}" fill="none" stroke="var(--acc)" stroke-width="2.4" stroke-linejoin="round" style="--len:${Math.ceil(seg*2+40)}"/>`:''}`;
+}
+const ecgRO=new ResizeObserver(()=>drawEcg(false));ecgRO.observe($('#ecg'));
+function icon(k){return k==='or'?`<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="16" rx="22" ry="8" fill="var(--cir)"/><circle cx="20" cy="17" r="3.5" fill="var(--bg)"/><circle cx="32" cy="19" r="3.5" fill="var(--bg)"/><circle cx="44" cy="17" r="3.5" fill="var(--bg)"/><path d="M32 4v4" stroke="var(--ink)" stroke-width="3"/><path d="M12 50h40v6H12z" fill="var(--mut)"/><path d="M18 42h28l4 8H14z" fill="var(--cir)" opacity=".55"/></svg>`
+ :`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 40h48v5H8z" fill="var(--cli)"/><path d="M12 45h4v13h-4zM48 45h4v13h-4z" fill="var(--mut)"/><rect x="36" y="24" width="16" height="12" rx="2" fill="var(--cli)" opacity=".55"/><circle cx="20" cy="22" r="7" fill="var(--cli)"/><path d="M10 40c0-8 5-11 10-11s10 3 10 11z" fill="var(--cli)" opacity=".8"/></svg>`}
+function renderStep(anim){
+ stepIdxValid();const S=STEPS[st.i];const body=$('#qbody');
+ const k=answered();$('#qn').textContent=S.k==='q'?`${Q.indexOf(S.q)+1} de ${QN}`:`${k} de ${QN}`;
+ const ci=S.k==='q'?S.q.ch:S.ci;$('#qch').textContent=`Capítulo ${ci+1}/${CH.length} · ${CH[ci].n}`;
+ drawEcg(anim);
+ if(S.k==='intro'){
+  body.innerHTML=`<div class="card"><p class="mut">Capítulo ${ci+1} de ${CH.length}</p><h2>${esc(CH[ci].n)}</h2><p style="font-size:18px">${esc(CH[ci].d)}</p>
+  <div class="chlist">${CH.map((c,i)=>`<div class="${i<ci?'d':i===ci?'c':''}"><i></i>${esc(c.n)}</div>`).join('')}</div>
+  <div class="qnav"><button class="btn ghost" id="qback" ${st.i===0?'hidden':''}>Voltar</button><button class="btn acc" id="qgo">${ci===0&&!k?'Começar':'Continuar'}</button></div></div>`;
+  $('#qgo').onclick=()=>go(1);const b=$('#qback');if(b)b.onclick=()=>back();$('#qgo').focus({preventScroll:true});return;
+ }
+ if(S.k==='ins'){
+  const t=insight(ci);
+  body.innerHTML=`<div class="card"><p class="mut">Fim do capítulo: ${esc(CH[ci].n)}</p><h2>${t.h}</h2><p style="font-size:17px">${t.p}</p>${t.meter!==undefined?`<div class="meter" aria-hidden="true"><span style="left:${(t.meter+2)/4*100}%"></span></div><div class="lkl"><span>${esc(t.lo)}</span><span>${esc(t.hi)}</span></div>`:''}
+  <div class="qnav"><button class="btn ghost" id="qback">Voltar</button><button class="btn acc" id="qgo">Próximo capítulo</button></div></div>`;
+  $('#qgo').onclick=()=>go(1);$('#qback').onclick=()=>back();$('#qgo').focus({preventScroll:true});return;
+ }
+ const q=S.q;const a=st.a[q.id];const qi=Q.indexOf(q);
+ let inner='';
+ if(q.t==='likert'){
+  const sz=[44,38,32,38,44];
+  inner=`<div class="lk" role="group" aria-label="Escala de concordância">${[-2,-1,0,1,2].map((v,i)=>`<button aria-pressed="${a===v}" data-v="${v}" aria-label="${LK[i]}" style="width:${sz[i]}px;height:${sz[i]}px"></button>`).join('')}</div><div class="lkl"><span>Discordo totalmente</span><span>Concordo totalmente</span></div><div class="lksel" aria-live="polite">${a!==undefined?LK[a+2]:''}</div>`;
+ } else if(q.t==='pair'){
+  inner=`<div class="pair">${q.o.map((o,i)=>`<button class="opt" aria-pressed="${a===i}" data-v="${i}">${icon(o.ic)}<span class="pt">${esc(o.t)}</span><span class="mut small">${esc(o.s)}</span></button>`).join('')}</div><button class="tie" data-v="2">Os dois me atraem igualmente${a===2?' (escolhido)':''}</button>`;
+ } else {
+  const sel=q.t==='multi'?(a||[]):[a];
+  inner=`<div class="opts">${q.o.map((o,i)=>`<button class="opt" aria-pressed="${sel.includes(i)}" data-v="${i}"><span class="k">${i+1}</span><span>${esc(o.t)}</span></button>`).join('')}</div>`;
+ }
+ const head=`<p class="qtext" id="qt">${esc(q.q)}</p>${q.h?`<p class="qhint">${esc(q.h)}</p>`:''}`;
+ const nav=`<div class="qnav"><button class="btn ghost" id="qback">Voltar</button>${q.t==='multi'?`<button class="btn acc" id="qgo" ${has(q.id)?'':'disabled style="opacity:.45"'}>Continuar</button>`:has(q.id)?`<button class="btn ghost" id="qgo">Avançar</button>`:''}</div>`;
+ body.innerHTML=q.t==='scene'?`<div class="scene"><span class="tag">Um dia na vida</span>${head}${inner}</div>${nav}`:`${head}${inner}${nav}`;
+ body.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>pick(q,+b.dataset.v));
+ $('#qback').onclick=()=>back();const g=$('#qgo');if(g)g.onclick=()=>{if(has(q.id))go(1,true)};
+}
+let advT=null;
+function pick(q,v){
+ if(q.t==='multi'){let a=(st.a[q.id]||[]).slice();const i=a.indexOf(v);if(i>=0)a.splice(i,1);else{if(a.length>=q.max)a.shift();a.push(v)}st.a[q.id]=a;save();renderStep();return}
+ st.a[q.id]=v;save();renderStep();
+ clearTimeout(advT);advT=setTimeout(()=>go(1,true),260);
+}
+function go(d,anim){
+ if(st.i>=STEPS.length-1&&d>0){st.done=true;save();location.hash='#resultado';return}
+ st.i+=d;save();renderStep(anim);window.scrollTo(0,0);
+}
+function back(){let i=st.i-1;while(i>0&&STEPS[i].k!=='q')i--;st.i=Math.max(0,i);save();renderStep();window.scrollTo(0,0)}
+function insight(ci){
+ const R=compute();
+ if(ci===0){const p=R.fl.pri.map(x=>PRI[x]);return{h:'Anotado.',p:p.length?`Seu parecer vai dar peso extra a: ${p.join(', ')}. Agora vamos ao seu perfil.`:'Agora vamos ao seu perfil.'}}
+ if(ci===5){const y=R.fl.ymax||7;const n=SP.filter(s=>s.pre[0]+s.dur<=y).length;return{h:`${n} das 16 cabem no seu prazo`,p:y>=7?'Você aceita formações longas: nenhuma especialidade fica de fora pelo tempo.':`Com até ${y} anos de residência, ${n} especialidades cabem sem estender o prazo. As demais não somem do parecer, mas perdem pontos.`}}
+ const ks=[...new Set(Q.filter(q=>q.ch===ci).flatMap(q=>Object.keys(q.m||{}).concat(q.dims||[]).concat((q.o||[]).flatMap(o=>Object.keys(o.v||{})))))].filter(k=>R.w[k]>0);
+ if(ci===2||!ks.length){const c=R.U.cir;return{h:`Seu eixo hoje: ${axisLabel(c)}`,p:'É o eixo que mais separa as 16 especialidades e o que mais pesa no cálculo.',meter:c,lo:'Clínico',hi:'Cirúrgico'}}
+ ks.sort((a,b)=>Math.abs(R.U[b])-Math.abs(R.U[a]));const k=ks[0],d=DIMS.find(x=>x.k===k),u=R.U[k];
+ return{h:'Sinal mais forte até aqui',p:`${d.n}: você pende para <b>${esc(u>=0?d.hi:d.lo)}</b>.`,meter:u,lo:d.lo,hi:d.hi};
+}
+document.addEventListener('keydown',e=>{
+ if($('#v-entrevista').hidden||!$('#modal').hidden)return;const S=STEPS[st.i];if(!S||S.k!=='q')return;
+ const n=parseInt(e.key,10);if(n>=1&&n<=9){const q=S.q;if(q.t==='likert'){if(n<=5)pick(q,n-3)}else if(q.o&&n<=q.o.length)pick(q,n-1)}
+ if(e.key==='ArrowLeft')back();
+});
+
+/* ---------- dossier ---------- */
+function tlHTML(s){const sc=v=>v/7*100;const pre=s.pre[0],ex=s.pre[1]-s.pre[0];const lab=s.cat==='cli'?'CM':'Cir.';
+ return `<div class="tl" role="img" aria-label="Linha do tempo: ${totTxt(s)}">${pre?`<span class="tp" style="width:${sc(pre)}%">${lab} ${pre}</span>`:''}${ex?`<span class="tx" style="width:${sc(ex)}%">+${ex}</span>`:''}<span style="width:${sc(s.dur)}%;background:${colOf(s)}">${s.c} ${s.dur}</span></div><p class="small mut">Começando em março de ${startYear()}, o título sai em ${endTxt(s)}.</p>`}
+function dossierHTML(s,r){
+ const src=[...s.src,L_CFM,L_DMB,L_ENA];
+ return `<div class="dos"><div class="chips" style="margin-bottom:8px"><span class="chip ${s.cat}">${CAT[s.cat]}</span>${r?`<span class="chip">${r.pct}% de afinidade</span>`:''}</div><h3>${esc(s.n)}</h3>
+ <div class="facts"><div class="fact"><b>${totTxt(s)}</b><span>de residência até o título</span></div><div class="fact"><b>${s.pre[1]?'Pré-requisito':'Direto'}</b><span>${esc(s.pre[1]?s.pt:'sem programa anterior')}</span></div><div class="fact"><b>${nf(s.cv,1)}</b><span>candidatos por vaga, ENARE 2026/27 (${nf(s.vg)} vagas${s.pre[1]?', R+':''})</span></div><div class="fact"><b>${nf(s.esp)}</b><span>especialistas no Brasil (dez/2024)</span></div></div>
+ ${tlHTML(s)}
+ ${r?`<ul class="why">${r.why.map(t=>`<li>${esc(t)}</li>`).join('')}${r.attn.map(t=>`<li class="no">${esc(t)}</li>`).join('')}</ul>`:''}
+ <div class="dcols"><div><h4>Rotina</h4><p>${esc(s.rot)}</p><h4>Um dia típico</h4><dl class="dia">${s.dia.map(d=>`<dt>${esc(d[0])}</dt><dd>${esc(d[1])}</dd>`).join('')}</dl><p class="note">Retrato composto a partir de descrições públicas de residentes e especialistas.</p></div>
+ <div><h4>Mercado</h4><p>${esc(s.merc)}</p><p class="small"><b>Potencial de renda:</b> ${RENDA[s.renda]} (estimativa qualitativa) · <b>Previsibilidade:</b> ${prevOf(s)} · <b>Precisa de grande centro:</b> ${CENTRO[s.centro]}</p><h4>Quem costuma se dar bem</h4><p>${esc(s.perf)}</p></div>
+ <div><h4>Prós</h4><ul class="pc">${s.pros.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div><div><h4>Contras</h4><ul class="pc">${s.cons.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div></div>
+ <h4 style="margin:16px 0 6px">Áreas de atuação e subáreas</h4><div class="chips">${s.areas.map(a=>`<span class="chip">${esc(a)}</span>`).join('')}</div>
+ ${s.nota?`<p class="note">${esc(s.nota)}</p>`:''}
+ <p class="note">Fontes: ${src.map(x=>`<a href="${x[1]}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(' · ')}</p></div>`;
+}
+function openDos(id){const s=SPI[id];let r=null;if(st.done){r=compute().res.find(x=>x.s.id===id)}$('#mbody').innerHTML=dossierHTML(s,r);$('#modal').hidden=false;$('#mx').focus()}
+function closeDos(){$('#modal').hidden=true}
+$('#mx').onclick=closeDos;$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeDos()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeDos()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dos]');if(b){e.preventDefault();openDos(b.dataset.dos)}});
+
+/* ---------- results ---------- */
+let resMap=null,tabSel=0,R0=null;
+function renderResult(){
+ const R=compute();R0=R;const r=R.res,t=r.slice(0,3),ar=archetype(R.U),gap=r[0].pct-r[1].pct;
+ const verdict=gap<3?`Empate técnico entre ${r[0].s.n} e ${r[1].s.n}: a diferença é de ${gap} ponto${gap===1?'':'s'}. Use o dossiê e o comparativo para desempatar.`:gap>=8?`Sinal claro: ${r[0].s.n} abre ${gap} pontos sobre a segunda hipótese.`:`${r[0].s.n} lidera com ${gap} pontos de vantagem; as três primeiras merecem vivência prática antes da decisão.`;
+ const v=$('#v-resultado');
+ v.innerHTML=`<section class="band rhead"><div class="wrap"><h1>${esc(r[0].s.n)} lidera seu diagnóstico diferencial</h1>
+ <p class="lead">Perfil <b>${esc(ar.n)}</b>. ${esc(ar.d)} No eixo clínico–cirúrgico você é ${axisLabel(R.U.cir)}.</p>
+ <div class="top3">${t.map((x,i)=>`<button class="t3" data-tab="${i}"><span class="t3p">${x.pct}%</span><span class="t3s">${esc(x.s.n)}</span><span class="t3d">${i+1}ª hipótese · ${CAT[x.s.cat]} · ${totTxt(x.s)}</span></button>`).join('')}</div>
+ <p class="verdict">${esc(verdict)}</p>
+ <div class="row" style="margin-top:16px"><button class="btn" style="background:#fff;color:#0f1d1b;border-color:#fff" id="bpdf" hidden>Baixar relatório em PDF</button><button class="btn ghost" style="color:var(--bandink);border-color:var(--bandink)" id="bcopy">Copiar relatório</button><button class="btn ghost" style="color:var(--bandink);border-color:var(--bandink)" id="bredo">Refazer</button></div><div id="copybox"></div>
+ </div></section>
+ <section class="band"><div class="wrap g2"><div class="stick"><h2>Onde você cai no mapa das 16</h2><div class="map" id="resmap" role="img" aria-label="Mapa das especialidades com a sua posição"><svg></svg></div><div class="legend"><span class="lg"><i style="background:var(--cli)"></i>Clínica</span><span class="lg"><i style="background:var(--cir)"></i>Cirúrgica</span><span class="lg"><i style="background:var(--per)"></i>Pericial</span><span class="lg"><i style="background:none;border:3px solid var(--acc)"></i>Suas 3 hipóteses</span></div></div>
+ <div><h2>Diagnóstico diferencial</h2><p class="mut small">As 16 em ordem de afinidade. Toque numa linha para ver o porquê.</p><div class="rk" id="rk">${r.map((x,i)=>`<div class="rkr"><button class="rkb" aria-expanded="false" data-rk="${i}"><span class="rkn">${i+1}</span><span class="rknm">${esc(x.s.n)}<small>${CAT[x.s.cat]} · ${totTxt(x.s)}</small></span><span class="rkbar"><span style="width:${x.pct}%;background:${colOf(x.s)}"></span></span><span class="rkp">${x.pct}%</span></button><div class="rkd" hidden><ul class="why">${x.why.slice(0,3).map(t=>`<li>${esc(t)}</li>`).join('')||'<li>Poucos pontos em comum com o seu perfil.</li>'}${x.attn.map(t=>`<li class="no">${esc(t)}</li>`).join('')}</ul><button class="btn ghost" data-dos="${x.s.id}">Abrir dossiê</button></div></div>`).join('')}</div></div></div></section>
+ <section class="band alt"><div class="wrap"><h2>Dossiê das três primeiras hipóteses</h2><div class="tabs" role="tablist">${t.map((x,i)=>`<button class="tab" role="tab" aria-selected="${i===tabSel}" data-tab="${i}">${i+1}. ${esc(x.s.n)}</button>`).join('')}</div><div class="card" id="dosbox">${dossierHTML(t[tabSel].s,t[tabSel])}</div></div></section>
+ <section class="band"><div class="wrap"><h2>Comparativo lado a lado</h2><div class="scroll"><table><thead><tr><th>Critério</th>${t.map(x=>`<th>${esc(x.s.n)}</th>`).join('')}</tr></thead><tbody>
+ ${[['Afinidade',x=>x.pct+'%'],['Tipo',x=>CAT[x.s.cat]],['Acesso',x=>accTxt(x.s)],['Duração até o título',x=>totTxt(x.s)],['Título previsto',x=>endTxt(x.s)],['Candidatos por vaga (ENARE 26/27)',x=>nf(x.s.cv,1)+(x.s.pre[1]?` no R+ · ${nf(x.s.cvIn,1)} na entrada`:'')],['Especialistas no Brasil',x=>nf(x.s.esp)],['Previsibilidade da rotina',x=>prevOf(x.s)],['Potencial de renda',x=>RENDA[x.s.renda]],['Depende de grande centro',x=>['Não','Em parte','Sim'][x.s.centro]]].map(rw=>`<tr><th scope="row">${rw[0]}</th>${t.map(x=>`<td>${esc(rw[1](x))}</td>`).join('')}</tr>`).join('')}
+ </tbody></table></div><p class="note">Renda e previsibilidade são estimativas qualitativas a partir de relatos de mercado. A renda média declarada por médicos ao Imposto de Renda foi de R$ 36,8 mil por mês (Demografia Médica 2025, ano-base 2022), com grande variação por região, carga e modelo de trabalho.</p></div></section>
+ <section class="band alt"><div class="wrap g2"><div><h2>Seu perfil em ${DK.filter(k=>R.w[k]>0).length} dimensões</h2><div class="dims">${DIMS.filter(d=>R.w[d.k]>0).map(d=>{const u=R.U[d.k],l=u>=0?50:50+u/2*50,wd=Math.abs(u)/2*50;return `<div class="dimr"><span class="dl">${d.n}</span><span class="dbar"><span style="left:${l}%;width:${Math.max(wd,1)}%"></span></span><span class="dt">${Math.abs(u)<.35?'Neutro':esc(u>0?d.hi:d.lo)}</span></div>`}).join('')}</div></div>
+ <div class="stick"><h2>Plano para validar antes de decidir</h2><ol class="steps">${planHTML(R,r)}</ol></div></div></section>
+ <section class="band"><div class="wrap"><h2>Como o parecer foi calculado</h2>${methHTML()}</div></section>`;
+ if(resMap)resMap.ro.disconnect();
+ resMap=mapSetup($('#resmap'),{you:()=>({x:clamp(R0.U.cir/2,-1,1),y:clamp((R0.U.urg-R0.U.estilo)/3,-1,1)}),hl:()=>R0.res.slice(0,3).map(x=>x.s.id),onPick:id=>openDos(id)});
+ v.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tabSel=+b.dataset.tab;$('#dosbox').innerHTML=dossierHTML(t[tabSel].s,t[tabSel]);v.querySelectorAll('.tab').forEach((x,i)=>x.setAttribute('aria-selected',i===tabSel));if(b.classList.contains('t3'))$('#dosbox').scrollIntoView({behavior:'smooth',block:'start'})});
+ v.querySelectorAll('.rkb').forEach(b=>b.onclick=()=>{const d=b.nextElementSibling;d.hidden=!d.hidden;b.setAttribute('aria-expanded',!d.hidden)});
+ $('#bcopy').onclick=()=>copyReport(R);$('#bredo').onclick=()=>{location.hash='#inicio'};
+ const dlP=getDl();
+ if(dlP)dlP.then(d=>{if(d&&$('#bpdf')){$('#bpdf').hidden=false;$('#bpdf').onclick=()=>makePDF(d,R)}});
+}
+function planHTML(R,r){
+ const fl=R.fl,a=r[0].s.n,b=r[1].s.n,c=r[2].s.n;const out=[];
+ const sty={desempate:'Você está no desempate: use o comparativo e decida pelos critérios eliminatórios (duração, pré-requisito, cidade), não pelo encanto do último estágio.',amplo:'Sua curiosidade é ampla, o que é bom, mas pede critérios de exclusão. Comece cortando as especialidades que exigem algo que você recusa.',abalado:'Quando uma certeza se abala, vale separar a especialidade da experiência com ela (um serviço, um preceptor, uma fase). Compare sua antiga favorita com as três primeiras daqui.',medo:'Medo de errar é comum: nos dados da AAMC, cerca de três em cada quatro estudantes entram indecisos ou mudam de ideia durante a graduação. Uma escolha boa o bastante, testada na prática, vale mais que a perfeita.'};
+ if(fl.style)out.push(sty[fl.style]);
+ out.push(`Faça uma ou duas semanas de observação em ${a} e em ${b}, incluindo um plantão ou sobreaviso real, não só o ambulatório.`);
+ out.push(`Converse com um R1 e com um especialista com mais de 10 anos de ${a}, ${b} e ${c}. Pergunte: como é uma semana real, com horários? O que mais desgasta? Quem desiste, desiste por quê? Como foram os três primeiros anos de mercado?`);
+ out.push('Faça o teste do arrependimento: imagine-se aos 45 anos em cada uma das três. Qual falta te incomodaria mais?');
+ if(fl.pri.includes('externo'))out.push('Separe o que é seu do que é expectativa de outros: refaça mentalmente as cenas “um dia na vida” pensando só em você.');
+ if(fl.pri.includes('vivencia'))out.push('Antes de bater o martelo, acumule horas reais nas áreas: centro cirúrgico, enfermaria, ambulatório e plantão.');
+ if(r[0].s.pre[1])out.push(`${a} exige pré-requisito: no R1 de ${r[0].s.cat==='cli'?'Clínica Médica':'cirurgia'} você ainda pode testar a escolha antes do R+.`);
+ return out.map(t=>`<li>${esc(t)}</li>`).join('');
+}
+function methHTML(){return `<p>Cada especialidade recebeu um perfil em 14 dimensões de trabalho (procedimento, urgência, vínculo, ambiente, raciocínio sistêmico, visual, precisão manual, gravidade, previsibilidade, mercado privado, ciência, saúde pública, interface médico-legal e estética), construído a partir das matrizes de competência da CNRM e de relatos públicos de residentes e especialistas. Suas respostas formam o seu perfil nas mesmas dimensões; dimensões em que você se posiciona com mais força pesam mais, e os fatores que você marca como decisivos no início ganham peso extra. As cenas “um dia na vida” valem 22% da nota, e as restrições práticas (prazo máximo, pré-requisito, concorrência, cidade, relação com cirurgia) entram como ajustes.</p>
+ <ul class="meth"><li>Inspiração nos instrumentos do programa Careers in Medicine da AAMC: o <a href="https://careersinmedicine.aamc.org/choose-your-specialty/indecision/difficulties" target="_blank" rel="noopener">Specialty Indecision Scale</a>, que identifica a fonte da indecisão, e o Medical Specialty Preference Inventory, que compara preferências por atividades a 16 especialidades.</li>
+ <li>Modelo de interesses de Holland (RIASEC) na pergunta sobre atividades fora da medicina.</li>
+ <li>Personalidade e especialidade: cirurgiões pontuaram mais em conscienciosidade e extroversão num estudo com o Big Five (<a href="https://pubmed.ncbi.nlm.nih.gov/25818980" target="_blank" rel="noopener">J Surg Res, 2015</a>); abertura foi o traço mais associado às escolhas de carreira entre médicos finlandeses (<a href="https://link.springer.com/10.1186/s12909-018-1155-9" target="_blank" rel="noopener">BMC Med Educ, 2018</a>).</li>
+ <li>Estilo de vida controlável explicou mais de 55% da variação nas escolhas de estudantes norte-americanos entre 1996 e 2002 (Dorsey et al., JAMA 2003).</li>
+ <li>No Brasil, um estudo com 1.223 estudantes e médicos recentes mostrou que a escolha se concentra no internato e que qualidade de vida pesa tanto quanto renda (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4514603" target="_blank" rel="noopener">Souza et al., PLOS ONE 2015</a>).</li>
+ <li>Dados: duração e pré-requisitos pela <a href="${L_CFM[1]}" target="_blank" rel="noopener">Resolução CFM 2.472/2026</a>; especialistas pela <a href="${L_DMB[1]}" target="_blank" rel="noopener">Demografia Médica no Brasil 2025</a> (dez/2024); concorrência pelo <a href="${L_ENA[1]}" target="_blank" rel="noopener">ENARE 2026/27</a> (quadro de 31/08/2026), que muda a cada edição e varia por instituição.</li></ul>
+ <p class="note">Limite importante: este não é um instrumento psicométrico validado. Mesmo o MSPI, validado, acertou a especialidade futura em 58,1% dos casos (Glavin et al., 2009). Use o parecer como ponto de partida para vivência prática e conversas, não como sentença.</p>`}
+
+/* ---------- report export ---------- */
+function reportText(R){
+ const r=R.res,ar=archetype(R.U);const L=[];
+ L.push('PARECER VOCACIONAL — RESIDÊNCIA MÉDICA',new Date().toLocaleDateString('pt-BR'),'');
+ L.push(`Perfil: ${ar.n}. ${ar.d}`,`Eixo clínico–cirúrgico: ${axisLabel(R.U.cir)}.`,'');
+ L.push('DIAGNÓSTICO DIFERENCIAL');r.forEach((x,i)=>L.push(`${i+1}. ${x.s.n} — ${x.pct}% (${CAT[x.s.cat]}, ${totTxt(x.s)})`));L.push('');
+ r.slice(0,3).forEach((x,i)=>{const s=x.s;L.push(`HIPÓTESE ${i+1}: ${s.n.toUpperCase()} (${x.pct}%)`,`Acesso: ${accTxt(s)} · Duração: ${totTxt(s)} · Título previsto: ${endTxt(s)}`,`ENARE 2026/27: ${nf(s.cv,1)} candidatos/vaga${s.pre[1]?' (R+)':''} · Especialistas: ${nf(s.esp)}`);
+  x.why.forEach(t=>L.push('+ '+t));x.attn.forEach(t=>L.push('! '+t));L.push('Rotina: '+s.rot,'Mercado: '+s.merc,'Prós: '+s.pros.join('; '),'Contras: '+s.cons.join('; '),'')});
+ L.push('Fontes: Resolução CFM 2.472/2026; Demografia Médica no Brasil 2025; ENARE 2026/27 (Estratégia MED). Ferramenta de apoio, não substitui vivência prática.');
+ return L.join('\n');
+}
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+function copyReport(R){const txt=reportText(R);
+ const fb=()=>{$('#copybox').innerHTML=`<p class="small" style="margin-top:12px">Copie o texto abaixo:</p><textarea readonly>${esc(txt)}</textarea>`;const ta=$('#copybox textarea');ta.focus();ta.select()};
+ try{navigator.clipboard.writeText(txt).then(()=>toast('Relatório copiado'),fb)}catch(e){fb()}}
+let dlPr=null;
+function getDl(){if(!dlPr&&window.claude&&window.claude.use){try{dlPr=Promise.resolve(window.claude.use('downloads')).catch(()=>null)}catch(e){dlPr=null}}return dlPr}
+function loadJs(src){return new Promise((ok,no)=>{if(window.jspdf)return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+const pdfClean=s=>String(s).replace(/[–—]/g,'-').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/…/g,'...').replace(/[^\x00-\xFF]/g,'');
+async function makePDF(dl,R){
+ const b=$('#bpdf');b.disabled=true;b.textContent='Gerando PDF…';
+ try{
+  await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});const X=16,W=178;let y=18;
+  const need=h=>{if(y+h>282){doc.addPage();y=18}};
+  const txt=(t,sz=10,st='normal',col=[15,29,27])=>{doc.setFont('helvetica',st);doc.setFontSize(sz);doc.setTextColor(...col);const ln=doc.splitTextToSize(pdfClean(t),W);const lh=sz*.42;need(ln.length*lh+1);doc.text(ln,X,y);y+=ln.length*lh+1.5};
+  const r=R.res,ar=archetype(R.U);
+  doc.setFillColor(11,107,91);doc.rect(0,0,210,34,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text(pdfClean(`${r[0].s.n} lidera seu diagnóstico diferencial`),X,16);doc.setFontSize(10);doc.setFont('helvetica','normal');doc.text(pdfClean(`Parecer vocacional de residência médica · ${new Date().toLocaleDateString('pt-BR')}`),X,25);y=44;
+  txt(`Perfil: ${ar.n}`,13,'bold');txt(`${ar.d} No eixo clínico-cirúrgico você é ${axisLabel(R.U.cir)}.`);y+=3;
+  txt('Diagnóstico diferencial',13,'bold');
+  r.forEach((x,i)=>{need(6);doc.setFont('helvetica',i<3?'bold':'normal');doc.setFontSize(9.5);doc.setTextColor(15,29,27);doc.text(pdfClean(`${i+1}. ${x.s.n}`),X,y);doc.setTextColor(90,105,102);doc.text(pdfClean(`${CAT[x.s.cat]} · ${totTxt(x.s)}`),X+62,y);doc.setFillColor(230,236,234);doc.rect(X+110,y-3,56,3.2,'F');const c=x.s.cat==='cir'?[11,107,91]:x.s.cat==='cli'?[51,71,196]:[122,74,142];doc.setFillColor(...c);doc.rect(X+110,y-3,56*x.pct/100,3.2,'F');doc.setTextColor(15,29,27);doc.text(`${x.pct}%`,X+170,y);y+=5.6});
+  y+=3;
+  r.slice(0,3).forEach((x,i)=>{const s=x.s;need(30);doc.setDrawColor(219,228,226);doc.line(X,y,X+W,y);y+=6;txt(`${i+1}ª hipótese: ${s.n} (${x.pct}%)`,13,'bold',[224,69,63]);
+   txt(`${accTxt(s)} · ${totTxt(s)} até o título (previsto ${endTxt(s)}) · ENARE 2026/27: ${nf(s.cv,1)} candidatos/vaga${s.pre[1]?` no R+, ${nf(s.cvIn,1)} na entrada`:''} · ${nf(s.esp)} especialistas`,9.5,'normal',[90,105,102]);
+   x.why.forEach(t=>txt('+ '+t,9.5));x.attn.forEach(t=>txt('! '+t,9.5,'normal',[180,50,45]));
+   txt('Rotina',10.5,'bold');txt(s.rot,9.5);txt('Mercado',10.5,'bold');txt(s.merc,9.5);txt('Prós',10.5,'bold');txt(s.pros.join('; ')+'.',9.5);txt('Contras',10.5,'bold');txt(s.cons.join('; ')+'.',9.5);y+=2});
+  need(20);doc.line(X,y,X+W,y);y+=6;txt('Plano para validar antes de decidir',13,'bold');
+  const tmp=document.createElement('div');tmp.innerHTML=planHTML(R,r);[...tmp.querySelectorAll('li')].forEach((li,i)=>txt(`${i+1}. ${li.textContent}`,9.5));
+  y+=3;txt('Fontes: Resolução CFM 2.472/2026; Demografia Médica no Brasil 2025 (dez/2024); ENARE 2026/27, relação candidato/vaga (Estratégia MED, quadro de 31/08/2026). Ferramenta de apoio à decisão; não é instrumento psicométrico validado e não substitui vivência prática.',8.5,'normal',[90,105,102]);
+  await dl.save({filename:'parecer-residencia-medica.pdf',data:doc.output('arraybuffer')});toast('PDF pronto');
+ }catch(e){if(e&&e.code==='declined'){}else{toast('Não foi possível gerar o PDF aqui. Use “Copiar relatório”.')}}
+ b.disabled=false;b.textContent='Baixar relatório em PDF';
+}
+
+/* ---------- catalog ---------- */
+let catF='todas';
+const FIL=[['todas','Todas'],['cli','Clínicas'],['cir','Cirúrgicas'],['direto','Acesso direto'],['curta','Até 3 anos']];
+function renderCat(){
+ $('#filters').innerHTML=FIL.map(f=>`<button class="tab" aria-selected="${catF===f[0]}" data-f="${f[0]}">${f[1]}</button>`).join('');
+ $('#filters').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{catF=b.dataset.f;renderCat()});
+ const ok=s=>catF==='todas'||(catF==='cli'&&s.cat==='cli')||(catF==='cir'&&s.cat==='cir')||(catF==='direto'&&!s.pre[1])||(catF==='curta'&&s.pre[0]+s.dur<=3);
+ const list=SP.filter(ok).sort((a,b)=>a.n.localeCompare(b.n,'pt'));
+ $('#catgrid').innerHTML=list.map(s=>`<button class="cc" data-dos="${s.id}"><span class="nm"><span class="cd" style="background:${colOf(s)}">${s.c}</span>${esc(s.n)}</span><span class="chips"><span class="chip ${s.cat}">${CAT[s.cat]}</span><span class="chip">${totTxt(s)}</span><span class="chip">${s.pre[1]?'Pré-requisito':'Acesso direto'}</span></span><span class="small mut">${nf(s.cv,1)} candidatos por vaga${s.pre[1]?' no R+':''} · ${nf(s.esp)} especialistas</span></button>`).join('')||'<p class="mut">Nenhuma especialidade neste filtro.</p>';
+}
+
+/* ---------- boot ---------- */
+window.addEventListener('hashchange',route);
+const start=d=>{if(d&&d.a)st=d;else load();route()};
+try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(()=>st)}catch(e){}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data?hot.data:{});
+}
+</script>
+</body>
+</html>
